@@ -66,7 +66,7 @@ The bar across the top is 36 pixels tall and replaces the Windows title bar. Dra
 | Back / Forward | Return to the last workspace you were on, and go forward again (Ctrl+Alt+Left, Ctrl+Alt+Right) |
 | Screen switcher | One button, Terminals, the screen Kolux has today |
 | Go to / Run a command | Jump to a workspace, tab, project or setting, or run a command. It opens on Ctrl+Shift+P or Ctrl+Shift+J anywhere, and on Ctrl+K except in a terminal (where Ctrl+K clears the pane). The box shows the key that works from where you are |
-| Account switcher | Names the Claude and Codex accounts new panes use. Click it to pick another account for new panes; panes already running keep theirs. With no account added yet it leads to Settings, Accounts & keys |
+| Account switcher | Names the Claude and Codex accounts new panes use. Click it to pick another account for new panes; panes already running keep theirs. It appears once an account exists; Settings, Accounts & keys is where you add one |
 | Usage pill | Shows how much of your weekly AI allowance is left, for example "Claude 80% left". Click it to open Settings at Accounts & keys. Hover for the reset time |
 | Minimize, Maximize, Close | The usual window controls |
 
