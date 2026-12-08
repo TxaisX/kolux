@@ -7,7 +7,6 @@ vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn(async () => () => {}) })
 
 import { AccountSwitcherView, EscapeWatch } from "./AccountSwitcher";
 import { groupsOf } from "./accounts";
-import { OPEN_SETTINGS } from "../settings/pages";
 
 const claude = { accounts: [{ id: "c1", email: "work@example.com", organization: null, stale: false }], active: "c1", signingIn: null, keyMode: false, upkeepLeftToClaude: true };
 const codex = { accounts: [{ id: "x1", email: "a@example.com", signInError: false }], active: null, signingIn: null, missing: [] };
@@ -33,22 +32,8 @@ test("C17-R5-01: the failed pill's click retries the read", () => {
   expect(onRetry).toHaveBeenCalledTimes(1);
 });
 
-test("C17-R5-01: with no managed account the top bar still draws its route to Accounts & keys", () => {
-  const html = view([]);
-  expect(html).not.toBe("");
-  expect(html).toContain("Connect an AI");
-  expect(html).not.toContain('aria-haspopup="menu"');
-});
-
-test("C17-R5-01: that route opens Settings at Accounts & keys, AI connections", () => {
-  const target = new EventTarget();
-  vi.stubGlobal("window", target);
-  const seen: unknown[] = [];
-  target.addEventListener(OPEN_SETTINGS, (e) => seen.push((e as CustomEvent).detail));
-  const el = AccountSwitcherView({ groups: [], open: null, onOpen: noop, onClose: noop, onPick: noop }) as unknown as { props: { onClick: () => void } };
-  el.props.onClick();
-  expect(seen).toEqual([{ page: "accounts", section: "connections" }]);
-  vi.unstubAllGlobals();
+test("2026-12-08: with no managed account the top bar draws nothing; Settings is the one connect path", () => {
+  expect(view([])).toBe("");
 });
 
 test("T-548: the top-bar pill names the account new Claude and Codex panes use, and the menu stays shut until clicked", () => {

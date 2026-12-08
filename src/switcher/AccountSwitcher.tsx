@@ -2,14 +2,13 @@
 // names the account new Claude and Codex panes use; clicking it opens a menu with every managed
 // account of each provider, and a click makes that one the account for NEW panes. Panes already
 // running keep their account (ACCT-017) until the person accepts the prompt that offers to move a Codex
-// pane (ACCT-023). With no managed account yet it is the top bar's "Connect an AI" route into
-// Settings > Accounts & keys, where accounts are still added, signed in again and removed.
+// pane (ACCT-023). With no managed account yet the top bar draws nothing: Settings > Accounts & keys
+// is the one place accounts are added, signed in again and removed (2026-12-08, the last connect surface).
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { invokeNamed } from "../ipc/commands";
 import { listen } from "@tauri-apps/api/event";
 import { activeOf, buttonText, groupsOf, pickAccount, watchEscape, type ClaudeSwitchView, type CodexSwitchView, type Group, type Provider } from "./accounts";
-import { openSettings } from "../settings/pages";
 import "./switcher.css";
 import OutOfFlow from "../chrome/OutOfFlow";
 
@@ -82,13 +81,9 @@ type ViewProps = {
   onOpen: (at: { top: number; left: number }) => void;
   onClose: () => void;
   onPick: (provider: Provider, id: string | null) => void;
-  onAccounts?: () => void;
 };
 
-/** C17-R5-01: the one top-bar route to Accounts & keys, present before any account exists. */
-const openAccounts = () => openSettings("accounts", "connections");
-
-export function AccountSwitcherView({ groups, open, error = null, ready = true, failed = false, onRetry = () => {}, onOpen, onClose, onPick, onAccounts = openAccounts }: ViewProps) {
+export function AccountSwitcherView({ groups, open, error = null, ready = true, failed = false, onRetry = () => {}, onOpen, onClose, onPick }: ViewProps) {
   // C17-R5-01: nothing is drawn until the first read answers, so a launch never flashes "Connect an AI"
   // at a user who has accounts. A first read that failed says so and offers the retry, rather than
   // claiming there is no account.
@@ -101,14 +96,9 @@ export function AccountSwitcherView({ groups, open, error = null, ready = true, 
       </button>
     );
   }
-  // C17-R5-01: with no managed account the pill still draws, as the way to sign one in; it opens
-  // Accounts & keys instead of a menu of accounts that does not exist yet.
-  if (groups.length === 0)
-    return (
-      <button type="button" className="acct-switch" title="Connect an AI: open Settings › Accounts & keys" onClick={onAccounts}>
-        <span className="acct-switch-text">Connect an AI</span>
-      </button>
-    );
+  // 2026-12-08: with no managed account the top bar draws nothing. The old "Connect an AI" pill was
+  // the last of that surface; Settings > Accounts & keys is where an account is connected.
+  if (groups.length === 0) return null;
   return (
     <>
       <button
