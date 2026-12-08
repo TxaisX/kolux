@@ -5,21 +5,21 @@ import { chordsOf, matchEvent, resolve, type KeyLike } from "./keymap";
 const key = (k: Partial<KeyLike>): KeyLike => ({ key: "", code: "", ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, ...k });
 
 test("a user chord that a built-in default also holds is kept and the default gives it up", () => {
-  const map = resolve({ keybindings: { "sidebar.checks.toggle": "Mod+B" } }, "win32");
-  expect(chordsOf(map, "sidebar.checks.toggle")).toEqual(["Mod+B"]);
+  const map = resolve({ keybindings: { "sidebar.sleeping.toggle": "Mod+B" } }, "win32");
+  expect(chordsOf(map, "sidebar.sleeping.toggle")).toEqual(["Mod+B"]);
   expect(chordsOf(map, "sidebar.left.toggle")).toEqual([]);
-  expect(map.bindings.get("sidebar.checks.toggle")?.dropped).toBeUndefined();
-  expect(map.clashes).toEqual([{ chord: "Mod+B", ids: ["sidebar.checks.toggle", "sidebar.left.toggle"] }]); // DT-C48: the default row shows Conflicts too
+  expect(map.bindings.get("sidebar.sleeping.toggle")?.dropped).toBeUndefined();
+  expect(map.clashes).toEqual([{ chord: "Mod+B", ids: ["sidebar.sleeping.toggle", "sidebar.left.toggle"] }]); // DT-C48: the default row shows Conflicts too
   expect(map.errors).toEqual([]);
   expect(map.warnings.join(" ")).toContain("Mod+B");
-  expect(matchEvent(map, key({ key: "b", code: "KeyB", ctrlKey: true }), ["global"])?.id).toBe("sidebar.checks.toggle");
+  expect(matchEvent(map, key({ key: "b", code: "KeyB", ctrlKey: true }), ["global"])?.id).toBe("sidebar.sleeping.toggle");
 });
 
 test("two user chords on one chord in one place are still both dropped, their defaults stay", () => {
-  const map = resolve({ keybindings: { "sidebar.right.toggle": "Mod+Alt+Q", "sidebar.left.toggle": "Mod+Alt+Q" } }, "win32");
-  expect(chordsOf(map, "sidebar.right.toggle")).toEqual(["Mod+L"]);
+  const map = resolve({ keybindings: { "focus.chrome": "Mod+Alt+Q", "sidebar.left.toggle": "Mod+Alt+Q" } }, "win32");
+  expect(chordsOf(map, "focus.chrome")).toEqual(["Mod+F6"]);
   expect(chordsOf(map, "sidebar.left.toggle")).toEqual(["Mod+B"]);
-  expect(map.clashes).toEqual([{ chord: "Mod+Alt+Q", ids: ["sidebar.left.toggle", "sidebar.right.toggle"] }]);
+  expect(map.clashes).toEqual([{ chord: "Mod+Alt+Q", ids: ["sidebar.left.toggle", "focus.chrome"] }]);
   expect(map.errors.length).toBe(1);
 });
 
@@ -42,8 +42,8 @@ test("an agent switched off never takes a chord from a default", () => {
 });
 
 test("a user chord that clears a default of its own (null) takes nothing from anyone", () => {
-  const map = resolve({ keybindings: { "sidebar.left.toggle": null, "sidebar.checks.toggle": "Mod+B" } }, "win32");
-  expect(chordsOf(map, "sidebar.checks.toggle")).toEqual(["Mod+B"]);
+  const map = resolve({ keybindings: { "sidebar.left.toggle": null, "sidebar.sleeping.toggle": "Mod+B" } }, "win32");
+  expect(chordsOf(map, "sidebar.sleeping.toggle")).toEqual(["Mod+B"]);
   expect(chordsOf(map, "sidebar.left.toggle")).toEqual([]);
   expect(map.warnings).toEqual([]);
 });

@@ -33,7 +33,7 @@ Kolux is a Windows desktop app for people who run several AI coding agents at on
 <p align="center">
   <img src="docs/images/first-run.png" width="760" alt="The first step of the first-run setup. It reads: Several AIs can work on your files at the same time. Claude, Codex and Grok each take a part of the job, side by side.">
 </p>
-<p align="center"><sub>The first of the four first-run steps. The next three connect an AI, pick a project folder and start a session.</sub></p>
+<p align="center"><sub>The first of the three first-run steps. The next two pick a project folder and start a session.</sub></p>
 
 <p align="center"><sub>The screenshots on this page are captures of the app's own window from the project's live test runs; the originals are in <a href="evidence">evidence/</a>.</sub></p>
 
@@ -43,7 +43,7 @@ Kolux is a Windows desktop app for people who run several AI coding agents at on
 - **One window.** Terminals, an editor, and diffs sit in the same split layout. Web pages open in your own browser.
 - **Status at a glance.** Claude Code, Codex, Gemini CLI, and other agents report their own state through hooks. Working, needs you, stopped, and done use one vocabulary across the pane, Board, Inbox, tray dot, and notifications.
 - **Usage and limits.** Token and cost figures come from local Claude and Codex logs. Weekly plan limits show on the pill and pane gauges where the provider reports them.
-- **Review and ship.** When an agent finishes, press **Review changes** on its Board card or Inbox row. That opens All Changes, where you read every changed file, then stage, commit, push, and pull. Pull-request checks show in the right panel's Checks tab.
+- **Review and ship.** When an agent finishes, press **Review changes** on its Board card or Inbox row. That opens All Changes, where you read every changed file, then stage, commit, push, and pull.
 - **Local first.** No telemetry. Keys are sealed with Windows DPAPI. The app talks to GitHub (Releases and API), your Git remotes, and the AI providers you connect; the full list is in Settings, General, Privacy.
 
 ## What is different
@@ -58,7 +58,7 @@ Kolux is a Windows desktop app for people who run several AI coding agents at on
 
 1. Open the [latest release](https://github.com/TxaisX/kolux/releases/latest) and download `Kolux_<version>_x64-setup.exe`.
 2. Run the installer. It installs for your Windows user and adds the `kolux` command to your PATH.
-3. Open Kolux. The first-run setup asks you to connect an AI, pick a project folder, and start a session.
+3. Open Kolux. The first-run setup asks you to pick a project folder and start a session.
 
 **The installer is not code-signed yet.** Kolux is a free alpha and has no Windows code-signing certificate, so Windows treats the installer as from an unknown publisher. What you will see:
 
@@ -76,7 +76,7 @@ Kolux is a Windows desktop app for people who run several AI coding agents at on
 
 ## First run
 
-On first launch, a four-step dialog asks you to connect at least one AI, choose a project folder or skip, and open a session. You can reopen it later from Help, Onboarding. The [getting started guide](docs/guide/getting-started.md) walks through each step and the top bar.
+On first launch, a three-step dialog asks you to choose a project folder or skip, and open a session. You can reopen it later from Help, Onboarding. The [getting started guide](docs/guide/getting-started.md) walks through each step and the top bar.
 
 ## How it works
 

@@ -14,7 +14,7 @@ import { Wizard } from "../lazy/pages";
 import WindowHosts from "../shell/window/Hosts";
 
 const view = (more: Record<string, unknown> = {}) =>
-  renderToString(createElement(WizardView, { at: 3, connected: true, ping: true, hooks: true, onHooks() {}, onPing() {}, onBack() {}, onMain() {}, onSecondary() {}, onPickFolder() {}, ...more }));
+  renderToString(createElement(WizardView, { at: 2, ping: true, hooks: true, onHooks() {}, onPing() {}, onBack() {}, onMain() {}, onPickFolder() {}, ...more }));
 
 test("the last screen has one main button, the same with or without a folder, and no AI pick", () => {
   for (const hasFolder of [true, false]) {
@@ -52,7 +52,7 @@ const host = (activeDir: string | null) => {
   const openStart = vi.fn();
   const wizardSession = vi.fn((open: () => void) => open());
   Object.assign(bag, {
-    wizard: 3, settings: {}, saveSetting() {}, wizardSession, wizardClose: { retry: () => false }, pickFolder() {}, projects: [{ id: "p1", path: "C:/w" }], endWizard() {}, firstFolder: { current: false },
+    wizard: 2, settings: {}, saveSetting() {}, wizardSession, wizardClose: { retry: () => false }, pickFolder() {}, projects: [{ id: "p1", path: "C:/w" }], endWizard() {}, firstFolder: { current: false },
     screen: "grid", setScreen() {}, settingsRead: true, picked: null, notes: [], repoless: false, activeDir, putNote() {}, setNotes() {}, setPicked() {},
     reviewTargets: [], sendMenu: null, setSendMenu() {}, sendReview() {}, startReview() {}, agents: [], defaultId: "", live: [], panes: [], ptys: { current: {} }, titles: {},
     owner: {}, restoredKeys: new Set(), setToast() {}, openStart,

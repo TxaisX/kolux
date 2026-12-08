@@ -34,7 +34,7 @@ The Git branch the project folder is on.
 An AI coding CLI that Kolux can run in a pane, such as Claude Code, Codex, Gemini CLI, or one of the other supported tools. Kolux can install Claude Code and Codex itself; others you install first. **Agents** is also the Settings page where you pick the default agent and how agents start.
 
 **Terminals**
-The main screen, and today the only one in the top bar's switcher. It holds the grid of tabs and panes where agents and shells run, with the right panel beside it.
+The main screen, and today the only one in the top bar's switcher. It holds the grid of tabs and panes where agents and shells run.
 
 **New session**
 The button at the bottom of the left sidebar. It opens a menu: pick an agent to start it in a new pane. With Own folder for each agent on, that agent gets a worktree of its own.
@@ -85,10 +85,6 @@ Token and cost figures, plus plan limits where the provider reports them. Usage 
 
 **Notifications**
 The alerts Kolux raises when an agent needs you or finishes. Turn them on in Getting Started, and tune them under Settings, Notifications.
-
-## The right panel
-
-The panel on the right of the Terminals screen. Ctrl+L shows or hides it. Its tabs are Checks, Attached, PR Checks and History.
 
 **Checks**
 The CI status for a pull request, with the check's steps and annotations.

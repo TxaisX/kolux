@@ -20,7 +20,6 @@ export const EN = {
   "glossary.pty.hover": "A terminal (a PTY, or pseudo-terminal)",
   "connect.claude": "Connect opens Claude's sign-in page in your browser once and keeps a key that lasts a year.",
   "connect.codex": "Connect adds a ChatGPT account in a Codex home of Kolux's own; your Codex folder stays as it is.",
-  "onboarding.connect.wait": "Connect an AI above to continue, or choose “I’ll do this later”.",
   "sleep.asleep": "Asleep to save memory · idle {count} min",
   "sleep.asleep.hint": "Wake starts the same agent again where it left off.",
   "sleep.wake": "Wake",

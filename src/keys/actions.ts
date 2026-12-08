@@ -81,8 +81,6 @@ export const actions: Action[] = [
   a("workspace.delete", "Delete worktree", "global", ["Mod+Shift+Backspace"]),
   a("workspace.selectByIndex", "Select Workspace 1–9", "global", ["Mod+1"], { index: true }),
   a("sidebar.left.toggle", "Toggle Sidebar", "global", ["Mod+B"]),
-  a("sidebar.right.toggle", "Toggle Right Sidebar", "global", ["Mod+L"]),
-  a("sidebar.checks.toggle", "Show Checks", "global", []),
   a("sidebar.sleepingWorkspaces.toggle", "Toggle Sleeping Workspaces", "global", []),
   a("sidebar.focusWorktreeList", "Focus worktree list", "global", ["Mod+Shift+0"]),
   // T-548 (OD-11): one key moves new panes to the provider's next account; unbound until Txais picks a chord.

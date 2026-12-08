@@ -1,9 +1,10 @@
 // ONB-001..005: the first-run wizard's pure rules; Wizard.tsx draws it, onboarding.rs keeps its record.
+// 2026-12-08: the Connect an AI screen is gone (the app is for people who already run their agents in
+// terminals), so the wizard is three screens; onboarding.rs raises an older record to version 8.
 import { invoke } from "@tauri-apps/api/core";
 
 export const SCREENS = [
   { id: "welcome", name: "Welcome", heading: "Several AIs can work on your files at the same time", sub: "Claude, Codex and Grok each take a part of the job, side by side." },
-  { id: "connect", name: "Connect an AI", heading: "Connect an AI", sub: "Sign in with a plan you already pay for. No terminal needed." },
   { id: "work", name: "Your work", heading: "Your work", sub: "Pick the folder your AIs will work in." },
   { id: "session", name: "Start your agents", heading: "Start your agents", sub: "Next you pick the folders, how many agents, and which AI." },
 ] as const;

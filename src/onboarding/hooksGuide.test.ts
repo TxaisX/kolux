@@ -21,10 +21,10 @@ test("the Agents table says the switch starts on, not off until turned on", () =
   expect(settings).not.toMatch(/Until the switch is on/);
 });
 
-test("the first-run page says the Connect step shows the line and that its card takes the launch's one tip", () => {
-  const connect = started.split("\n").find((l) => l.startsWith("| 2. Connect an AI")) ?? "";
-  expect(connect).toContain(HOOKS_LINE);
-  expect(connect).toMatch(/Back does not/);
+test("the first-run page says the Start your agents step shows the line and that its card takes the launch's one tip", () => {
+  const session = started.split("\n").find((l) => l.startsWith("| 3. Start your agents")) ?? "";
+  expect(session).toContain(HOOKS_LINE);
+  expect(session).toMatch(/Back does not/);
   const tips = started.slice(started.indexOf("### Tips"), started.indexOf("### Tours"));
   expect(tips).toMatch(/status-hooks card[^\n]*no tip/i);
 });

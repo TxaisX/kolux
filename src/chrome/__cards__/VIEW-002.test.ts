@@ -34,7 +34,7 @@ async function open() {
     const [classic, setClassic] = useState(false);
     ctl.setClassic = setClassic;
     useMenuBar(menuBarState({}, screen, () => undefined, classic), () => {});
-    return createElement(TopBar, { screen, classic, onScreen: setScreen as never, sidebarOpen: true, onToggleSidebar: () => {}, rightOpen: false, onToggleRight: () => {} });
+    return createElement(TopBar, { screen, classic, onScreen: setScreen as never, sidebarOpen: true, onToggleSidebar: () => {} });
   };
   const m = await mount(createElement(Bar), doc);
   unmount = m.unmount;

@@ -111,10 +111,10 @@ export function useWindowKeys(w: WindowBag) {
       const {
         accountSwitcher, activeDir, activeOf, addChooser, agentPass, agents, closePane, defaultId, equalizePanes, expandPane,
         focused, keymap, newTab, nextKey, openPane, orderOf, panes, recentTabs, removeSession, renamePane,
-        right, saveRight, saveSetting, screen, setActiveDir, setAskName, setCreateName, setCreateRequest, setDeleteRequest,
+        saveSetting, screen, setActiveDir, setAskName, setCreateName, setCreateRequest, setDeleteRequest,
         setFocused, setNotice, setPalette, setPanes, setReloadAsk, setRenameRequest, setRenamingTab, setScreen,
-        setSettingsAt, setSettingsOpen, setSidebarOpen, setSwitcher, setToast, settings, settingsOpen, showRight, splitPane, statusOf, step, switchAccount,
-        switcherRef, terminals, unsaved
+        setSettingsAt, setSettingsOpen, setSidebarOpen, setSwitcher, setToast, settings, settingsOpen, splitPane, statusOf, step, switchAccount,
+        switcherRef, unsaved
       } = bag.current;
       // SET-009: while Settings > Shortcuts records a chord, the press is the recorder's alone.
       if (recording.on) return;
@@ -168,10 +168,6 @@ export function useWindowKeys(w: WindowBag) {
           break;
         case "sidebar.left.toggle":
           setSidebarOpen((o) => !o);
-          break;
-        case "sidebar.right.toggle":
-          if (terminals && right.open) saveRight({ open: false });
-          else showRight(right.tab);
           break;
         case "workspace.delete":
           setScreen("terminals");
@@ -383,7 +379,6 @@ export function useWindowKeys(w: WindowBag) {
         default: {
           // T-611: the commands this switch had no case for (keys/commands.ts).
           if (windowCommand(hit.id, {
-            toggleRight: (tab) => (terminals && right.open && right.tab === tab ? saveRight({ open: false }) : showRight(tab)),
             renameWorkspace: () => {
               setScreen("terminals");
               setSidebarOpen(true);

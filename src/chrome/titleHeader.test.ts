@@ -11,7 +11,7 @@ import { LOOK_FIELD, readLook } from "../settings/general";
 import { settingsDiff } from "../settings/saveChanged";
 
 const bar = (classic: boolean, sidebarOpen = true, sidebarWidth?: number) =>
-  renderToString(createElement(TopBar, { screen: "terminals", classic, sidebarWidth, onScreen: () => {}, sidebarOpen, onToggleSidebar: () => {}, rightOpen: false, onToggleRight: () => {} }));
+  renderToString(createElement(TopBar, { screen: "terminals", classic, sidebarWidth, onScreen: () => {}, sidebarOpen, onToggleSidebar: () => {} }));
 
 test("the look maps to the bar: Classic has the title header and no top bar, New is the top bar", () => {
   expect(chromeLayout(true, true, 289)).toMatchObject({ bar: "titlebar", topBar: false, titleHeader: true, switcher: false });

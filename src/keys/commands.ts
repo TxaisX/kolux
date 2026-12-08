@@ -29,14 +29,11 @@ export function commandRows(map: Keymap, installed: readonly string[], note?: (t
 }
 
 /** What windowCommand asks the window to do. */
-export type WindowCalls = { toggleRight: (tab: "checks") => void; renameWorkspace: () => void; reload: () => void };
+export type WindowCalls = { renameWorkspace: () => void; reload: () => void };
 
 /** T-611: the commands the window's key switch had no case for; true when `id` is one of them. */
 export function windowCommand(id: string, w: WindowCalls): boolean {
   switch (id) {
-    case "sidebar.checks.toggle": // VIEW-057 / GIT-029: the right sidebar's Checks tab, closed again when it is showing
-      w.toggleRight("checks");
-      return true;
     case "workspace.rename": // PROJ-059: the sidebar starts the inline rename of the workspace in front
       w.renameWorkspace();
       return true;

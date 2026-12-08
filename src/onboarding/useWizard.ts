@@ -71,8 +71,8 @@ export function useWizard({ setToast }: WizardDeps) {
     projectAddedNote();
     if (backToSession.current) {
       backToSession.current = firstFolder.current = finishOnAdd.current = false;
-      invoke("onboarding_step", { step: 2 }).catch(() => {}); // the folder screen is finished; the last one is next
-      setWizard(3);
+      invoke("onboarding_step", { step: 1 }).catch(() => {}); // the folder screen is finished; the last one is next
+      setWizard(2);
       return;
     }
     if (!firstFolder.current) return;

@@ -2,21 +2,26 @@ import { expect, test } from "vitest";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { WizardView } from "./Wizard";
-import { EN } from "../i18n/en";
+import { SCREENS } from "./firstRun";
 
 const view = (at: number, more: Record<string, unknown> = {}) =>
-  renderToString(createElement(WizardView, { at, connected: false, ping: true, hooks: true, onHooks() {}, onPing() {}, onBack() {}, onMain() {}, onSecondary() {}, onPickFolder() {}, ...more }));
+  renderToString(createElement(WizardView, { at, ping: true, hooks: true, onHooks() {}, onPing() {}, onBack() {}, onMain() {}, onPickFolder() {}, ...more }));
 
-test("ONB-003 UX fix 3: a greyed-out Continue on the connect screen says why and names the way on", () => {
-  const off = view(1);
-  expect(off).toMatch(/<button[^>]*disabled=""[^>]*>Continue/);
-  expect(off).toContain('class="onb-gap onb-why"');
-  expect(off).toContain(EN["onboarding.connect.wait"]);
-  expect(EN["onboarding.connect.wait"]).toContain("I’ll do this later");
+test("2026-12-08: the Connect an AI screen is gone; the wizard is three screens", () => {
+  expect(SCREENS.map((s) => s.name)).toEqual(["Welcome", "Your work", "Start your agents"]);
+  expect(view(0)).toContain("1 of 3");
+  expect(view(1)).toContain("2 of 3");
+  expect(view(2)).toContain("3 of 3");
+  expect(view(0) + view(1) + view(2)).not.toContain("Connect an AI");
 });
 
-test("ONB-003 UX fix 3: no reason once an AI is connected, and none on other screens", () => {
-  expect(view(1, { connected: true })).not.toContain("onb-why");
+test("T-796: Your work with no folder greys Continue, says why and offers Skip for now; other screens say nothing", () => {
+  const off = view(1, { hasFolder: false });
+  expect(off).toMatch(/<button[^>]*disabled=""[^>]*>Continue/);
+  expect(off).toContain('class="onb-gap onb-why"');
+  expect(off).toContain("Pick a folder to continue");
+  expect(off).toMatch(/<button class="btn onb-secondary"[^>]*>Skip for now<\/button>/);
+  expect(view(1, { hasFolder: true })).not.toContain("onb-why");
   expect(view(0)).not.toContain("onb-why");
   expect(view(2)).not.toContain("onb-why");
 });

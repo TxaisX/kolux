@@ -76,10 +76,6 @@ export function useSettingsPlumbing({ activeDir, classic, dragLeft, keymap, owne
       setSettingsAt((a) => ({ target: null, n: a.n }));
       setSettingsOpen(true);
     } else if (id === "sidebar.left.toggle") setSidebarOpen((o) => !o);
-    else if (id === "sidebar.right.toggle") {
-      if (screen === "terminals" && right.open) saveRight({ open: false });
-      else showRight(right.tab);
-    }
     // edit.paste: the core lane's attachPaste paste(). help.*: T-248-b.
   });
   // SESS-004: the default agent is a settings key; the plus menu lists it first.

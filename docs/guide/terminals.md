@@ -222,7 +222,6 @@ On Windows, the main key is Ctrl. The keys live in a file you own, `keybindings.
 |---|---|
 | Ctrl+, | Open Settings |
 | Ctrl+B | Hide or show the left sidebar |
-| Ctrl+L | Hide or show the right sidebar |
 | Ctrl+Shift+P or Ctrl+Shift+J | Open Go to / Run a command |
 | Ctrl+Shift+Up / Ctrl+Shift+Down | Previous / next row in the sidebar list |
 | Ctrl+Shift+0 | Focus the project list |

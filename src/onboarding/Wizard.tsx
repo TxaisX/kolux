@@ -1,18 +1,14 @@
-// ONB-001..005: the first-run wizard, a four-screen card floating over the dimmed app. WizardView is
+// ONB-001..005: the first-run wizard, a three-screen card floating over the dimmed app. WizardView is
 // pure; Wizard holds the screen, the Ctrl+Enter chord and the stored progress (onboarding.rs), and
 // hands every real action (a session, Add Project) to App through its props.
 import { trapTab } from "../chrome/dialogFocus";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import Ask from "../chrome/Ask";
 import { Close, Mark } from "../chrome/icons";
-import { ConnectGrid } from "../settings/ConnectGrid";
-import { ClaudeCard } from "../settings/SettingsPage";
-import CodexCard from "../settings/CodexCard";
-import { t } from "../i18n/lookup";
 import { usePackLoaded } from "../shell/usePackLoaded";
-import { chordFires, escapeLeaves, leaveKey, milestone, SCREENS } from "./firstRun";
+import { chordFires, escapeLeaves, leaveKey, SCREENS } from "./firstRun";
 import type { AgentInfo } from "../launch/PlusMenu";
 import { sessionAgent } from "./sessionAgent";
 import { HOOKS_LINE, hooksDefault, recordHooks, recordsHooks } from "./hooksOn";
@@ -28,8 +24,6 @@ const TILES = [
 ];
 type ViewProps = {
   at: number;
-  /** Some AI counts as connected (ONB-003). */
-  connected: boolean;
   ping: boolean;
   /** T-608: the status hooks switch beside the one line of consent (on until the user turns it off). */
   hooks: boolean;
@@ -38,12 +32,10 @@ type ViewProps = {
   /** T-796: a folder exists (a project is added). Your work waits for one; the last screen needs one to start in. */
   hasFolder?: boolean;
   onRecheck?: () => void;
-  cards?: ReactNode;
   onPing: (on: boolean) => void;
   onHooks: (on: boolean) => void;
   onBack: () => void;
   onMain: () => void;
-  onSecondary: () => void;
   onPickFolder: () => void;
   /** T-796: Skip for now on Your work with no folder: leaves setup, which Help > Onboarding brings back. */
   onSkipWork?: () => void;
@@ -56,8 +48,8 @@ type ViewProps = {
   onStay?: () => void;
 };
 
-/** The main button is held back on Connect until an AI is connected, and on Your work until a folder exists (T-796). */
-export const mainOff = (at: number, connected: boolean, hasFolder = true) => (at === 1 && !connected) || (at === 2 && !hasFolder);
+/** The main button is held back on Your work until a folder exists (T-796). */
+export const mainOff = (at: number, hasFolder = true) => at === 1 && !hasFolder;
 
 
 // 49-ux2: these live here, not in sessionAgent.ts, so the code loaded at start does not carry them.
@@ -89,10 +81,10 @@ export function followAgents(
 export function WizardView(p: ViewProps) {
   const screen = SCREENS[p.at];
   const hasFolder = p.hasFolder ?? true;
-  const main = ["Get started", "Continue", "Continue", START_MAIN][p.at];
+  const main = ["Get started", "Continue", START_MAIN][p.at];
   // DT-C239: the tiles' "at work" dots rest after a while with no input (each pulse frame redraws the blurred backdrop).
   const [resting, tiles] = usePulseRest<HTMLDivElement>(p.at === 0);
-  const secondary = [null, "I’ll do this later", hasFolder ? null : "Skip for now", null][p.at];
+  const secondary = [null, hasFolder ? null : "Skip for now", null][p.at];
   return (
     <div className="ask-backdrop onb-backdrop" onMouseDown={(e) => e.button === 0 && e.target === e.currentTarget && p.onOutside?.()}>
       <div className="onb-drag" data-tauri-drag-region />
@@ -126,8 +118,18 @@ export function WizardView(p: ViewProps) {
             </div>
           )}
           {p.at === 1 && (
+            <div className="onb-work">
+              <button className="btn onb-folder" onClick={p.onPickFolder}>
+                Pick a folder
+              </button>
+            </div>
+          )}
+          {p.at === 2 && (
             <>
-              {p.cards}
+              <label className="onb-ping">
+                <input type="checkbox" role="switch" checked={p.ping} onChange={(e) => p.onPing(e.target.checked)} />
+                <span>Tell me whenever an AI finishes</span>
+              </label>
               {/* T-608: the one line of consent; moving on from this screen records the switch. */}
               <label className="onb-ping">
                 <input type="checkbox" role="switch" checked={p.hooks} onChange={(e) => p.onHooks(e.target.checked)} />
@@ -135,35 +137,18 @@ export function WizardView(p: ViewProps) {
               </label>
             </>
           )}
-          {p.at === 2 && (
-            <div className="onb-work">
-              <button className="btn onb-folder" onClick={p.onPickFolder}>
-                Pick a folder
-              </button>
-            </div>
-          )}
-          {p.at === 3 && (
-            <>
-              <label className="onb-ping">
-                <input type="checkbox" role="switch" checked={p.ping} onChange={(e) => p.onPing(e.target.checked)} />
-                <span>Tell me whenever an AI finishes</span>
-              </label>
-            </>
-          )}
         </div>
         <div className="onb-foot">
           {secondary && (
-            <button className="btn onb-secondary" onClick={p.at === 2 ? p.onSkipWork : p.onSecondary}>
+            <button className="btn onb-secondary" onClick={p.onSkipWork}>
               {secondary}
             </button>
           )}
-          {mainOff(p.at, p.connected, hasFolder) && p.at === 1 ? (
-            <span className="onb-gap onb-why">{t("onboarding.connect.wait")}</span>
-          ) : mainOff(p.at, p.connected, hasFolder) && p.at === 2 ? (
+          {mainOff(p.at, hasFolder) && p.at === 1 ? (
             <span className="onb-gap onb-why" role="status">
               {NO_FOLDER_WHY}
             </span>
-          ) : p.at === 3 && p.noAgent ? (
+          ) : p.at === 2 && p.noAgent ? (
             <span className="onb-gap onb-why" role="status">
               {NO_AGENT_WHY}{" "}
               <button className="link" onClick={p.onRecheck}>
@@ -178,7 +163,7 @@ export function WizardView(p: ViewProps) {
               Back
             </button>
           )}
-          <button className="btn primary onb-main" disabled={mainOff(p.at, p.connected, hasFolder)} onClick={p.onMain}>
+          <button className="btn primary onb-main" disabled={mainOff(p.at, hasFolder)} onClick={p.onMain}>
             {main}
             <span className="onb-chord">{/Mac/i.test(globalThis.navigator?.platform ?? "") ? "⌘ ↵" : "Ctrl ↵"}</span>
           </button>
@@ -217,34 +202,31 @@ type Props = {
 export default function Wizard(props: Props) {
   usePackLoaded();
   const [at, setAt] = useState(props.start);
-  const [on, setOn] = useState<Record<string, boolean>>({});
   // ONB-006: Escape, a click on the dimmed app or the corner close asks first; one question at a time.
   const [leaving, setLeaving] = useState(false);
-  const connected = Object.values(on).some(Boolean);
   // T-608: what the hooks switch shows is what moving on records, so the two never differ.
   const { settings } = useSettings();
   const [hooks, setHooks] = useState<boolean | null>(null);
   const hooksNow = hooks ?? hooksDefault(settings);
-  // ONB-003 / ONB-011: the Connect cards first reporting a connected AI is the first-AI milestone.
-  useEffect(() => {
-    if (connected) void milestone("aiConnected");
-  }, [connected]);
   // 49-ux2: the last button needs an agent to start; the list is read here (the window's own list is App's).
   const [agents, setAgents] = useState<AgentInfo[] | null>(null);
   const readAgents = () => void invoke<AgentInfo[]>("agent_list").then(setAgents, () => {});
-  // Read again on every screen and on agents-changed: an agent installed from the Connect screen counts at once.
+  // Read again on every screen and on agents-changed: an agent installed meanwhile counts at once.
   useEffect(() => followAgents(() => invoke<AgentInfo[]>("agent_list"), (cb) => listen("agents-changed", (e) => cb(e.payload)), setAgents), [at]);
   const noAgent = agents !== null && sessionAgent(agents, settings) === null;
-  const go = (to: number, later = false) => {
+  const go = (to: number) => {
     // The stored step is the last screen finished (onboarding.rs); a failed save keeps the wizard going.
     if (to > at) invoke("onboarding_step", { step: to - 1 }).catch(() => {});
     // T-608: a failed record leaves the choice unsaved, so the one-time card asks again (nothing is installed).
-    if (recordsHooks(at, to, later)) void recordHooks(hooksNow).catch(() => {});
+    if (recordsHooks(at, to)) void recordHooks(hooksNow).catch(() => {});
     setAt(to);
   };
-  const main = () => [() => go(1), () => go(2), () => go(3), () => props.onSession()][at]();
-  const secondary = () => (at === 1 ? go(2, true) : undefined);
-  const off = mainOff(at, connected, props.hasFolder);
+  const main = () => {
+    // T-608: moving on from the last screen, where the hooks line shows, records the choice before handing over.
+    if (recordsHooks(at, at + 1)) void recordHooks(hooksNow).catch(() => {});
+    [() => go(1), () => go(2), () => props.onSession()][at]();
+  };
+  const off = mainOff(at, props.hasFolder);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (leaveKey(e)) return setLeaving(true);
@@ -263,24 +245,19 @@ export default function Wizard(props: Props) {
   useEffect(() => {
     document.querySelector<HTMLElement>(".onb")?.focus();
   }, []);
-  const [mark] = useState(() => (id: string) => (v: boolean) => setOn((o) => (o[id] === v ? o : { ...o, [id]: v })));
-  const [cards] = useState(() => ({ claude: <ClaudeCard onConnected={mark("claude")} />, codex: <CodexCard onConnected={mark("codex")} /> }));
   return (
     <WizardView
       at={at}
-      connected={connected}
       ping={props.ping}
       hooks={hooksNow}
       noAgent={noAgent}
       hasFolder={props.hasFolder}
       onSkipWork={() => props.onClose()}
       onRecheck={readAgents}
-      cards={<ConnectGrid cards={cards} />}
       onPing={props.onPing}
       onHooks={setHooks}
       onBack={() => go(at - 1)}
       onMain={main}
-      onSecondary={secondary}
       onPickFolder={props.onPickFolder}
       onClose={() => setLeaving(true)}
       leaving={leaving}

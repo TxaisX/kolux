@@ -4,14 +4,13 @@ Use this page to finish first-run setup, find your way around the window, add a 
 
 ## First launch
 
-On a fresh install Kolux opens a four-step dialog, "Get started with Kolux". Each step has a main button on the right. Ctrl+Enter presses it. A Back button appears from step 2 on. Closing the dialog asks "Skip setup?".
+On a fresh install Kolux opens a three-step dialog, "Get started with Kolux". Each step has a main button on the right. Ctrl+Enter presses it. A Back button appears from step 2 on. Closing the dialog asks "Skip setup?".
 
 | Step | What you do | Main button |
 |---|---|---|
 | 1. Welcome | Read the idea: several AIs can work on your files at the same time | Get started |
-| 2. Connect an AI | Link at least one AI. The main button stays off until one is connected. Under the AI cards is one line, "Kolux will add its status hooks to each AI's settings, so it can show you which one needs you.", beside a switch that is on. Continue records the switch as your answer; Back does not. "I'll do this later" moves on without answering it, so nothing is installed and the line comes back later (in setup or as the one-time card) | Continue (or "I'll do this later") |
-| 3. Your work | Pick a folder: Add Project opens, and setup comes back on its last step once the folder is added. Adding the folder starts nothing by itself, whether you chose a default agent or Default agent is Auto; the last step chooses what opens. Continue stays off until a project folder exists ("Pick a folder to continue, or skip this for now."). "Skip for now" leaves setup; Help > Onboarding brings it back | Continue |
-| 4. Start your agents | A switch, "Tell me whenever an AI finishes", turns on notifications. There is one main button, "Choose folders and agents". It finishes setup and opens the Start form, the one question Kolux asks: which folders, how many agents, and which AI, model and effort. The folder in front is already ticked. With no AI installed the screen says so, and the form offers a plain terminal | Choose folders and agents |
+| 2. Your work | Pick a folder: Add Project opens, and setup comes back on its last step once the folder is added. Adding the folder starts nothing by itself, whether you chose a default agent or Default agent is Auto; the last step chooses what opens. Continue stays off until a project folder exists ("Pick a folder to continue, or skip this for now."). "Skip for now" leaves setup; Help > Onboarding brings it back | Continue |
+| 3. Start your agents | A switch, "Tell me whenever an AI finishes", turns on notifications. Under it is one line, "Kolux will add its status hooks to each AI's settings, so it can show you which one needs you.", beside a switch that is on. Moving on records the switch as your answer; Back does not. There is one main button, "Choose folders and agents". It finishes setup and opens the Start form, the one question Kolux asks: which folders, how many agents, and which AI, model and effort. The folder in front is already ticked. With no AI installed the screen says so, and the form offers a plain terminal | Choose folders and agents |
 
 You can reopen the dialog later: click the "?" (Help) button at the bottom of the sidebar, then Onboarding.
 
@@ -19,10 +18,10 @@ You can reopen the dialog later: click the "?" (Help) button at the bottom of th
 
 Click the Help button and choose "Getting Started with Kolux". It is a checklist dialog, separate from the first-run dialog above. The "x" closes it, and so does Escape.
 
-- **Left side:** a progress ring with "N of 4 done", then the steps in two groups. Under "Setup": Turn on notifications and Choose a default agent. Under "Parallel work": Multi-task and Start work in multiple repos. Click a step to read what it is for. The checklist removes itself from the sidebar as soon as its item is done; the small eye-off button hides it sooner.
+- **Left side:** a progress ring with "N of 4 done", then the steps in two groups. Under "Setup": Turn on notifications and Choose a default agent. Under "Parallel work": Multi-task and Start work in multiple repos. Click a step to read what it is for.
 - **Right side:** the step's name and a line about why it matters.
 
-Every step ticks by itself from what Kolux can see, so you never tick one by hand. Turn on notifications ticks when notifications are on. Choose a default agent ticks when the default is an AI agent (a plain terminal does not count). Multi-task ticks once an agent works in a folder of its own beside the project folder (Own folder for each agent, on by default, gives each agent you launch one). Start work in multiple repos ticks when two Git projects have been added. A profile that finished the older setup, or hid the sidebar checklist, shows every step done.
+Every step ticks by itself from what Kolux can see, so you never tick one by hand. Turn on notifications ticks when notifications are on. Choose a default agent ticks when the default is an AI agent (a plain terminal does not count). Multi-task ticks once an agent works in a folder of its own beside the project folder (Own folder for each agent, on by default, gives each agent you launch one). Start work in multiple repos ticks when two Git projects have been added. A profile that finished the older setup shows every step done.
 
 The Help button's menu lists Settings, then Getting Started with Kolux, Explore Kolux, Docs, Changelog, GitHub, Milestones (only while a step is open), Onboarding, Send Feedback, Report Crash, Copy terminal diagnostics, Check for Updates and Restart Kolux, followed by a Tours group. Docs, Changelog and GitHub open in your browser. Onboarding reopens the first-run dialog. Three of the entries open something described below:
 
@@ -34,7 +33,7 @@ The Help button's menu lists Settings, then Getting Started with Kolux, Explore 
 
 ### Tips
 
-At most one tip appears per launch, as a small dialog marked "Tip". It never appears in a launch that showed the first-run dialog, and each tip appears only once. The tip is "Jump to any workspace with" the workspace-switcher key, with a "Got it" button. A launch that shows the one-time status-hooks card (the line from step 2, for a profile that never answered it) shows no tip. The card's Done button records the switch, Turn off records no, and Not now closes it without answering, so it asks again at the next launch. Escape closes a tip from wherever the keyboard is, even a terminal pane; the press still reaches that pane's program (in Claude Code it also interrupts Claude), and while a dialog is open Escape belongs to the dialog instead.
+At most one tip appears per launch, as a small dialog marked "Tip". It never appears in a launch that showed the first-run dialog, and each tip appears only once. The tip is "Jump to any workspace with" the workspace-switcher key, with a "Got it" button. A launch that shows the one-time status-hooks card (the line from step 3, for a profile that never answered it) shows no tip. The card's Done button records the switch, Turn off records no, and Not now closes it without answering, so it asks again at the next launch. Escape closes a tip from wherever the keyboard is, even a terminal pane; the press still reaches that pane's program (in Claude Code it also interrupts Claude), and while a dialog is open Escape belongs to the dialog instead.
 
 ### Tours
 
@@ -66,7 +65,6 @@ The bar across the top is 36 pixels tall and replaces the Windows title bar. Dra
 | Sidebar button | Hides or shows the project sidebar (Ctrl+B) |
 | Back / Forward | Return to the last workspace you were on, and go forward again (Ctrl+Alt+Left, Ctrl+Alt+Right) |
 | Screen switcher | One button, Terminals, the screen Kolux has today |
-| Right-panel button | Shows or hides the right panel, which holds Checks, Attached, PR Checks and History. Hidden while Settings is open |
 | Go to / Run a command | Jump to a workspace, tab, project or setting, or run a command. It opens on Ctrl+Shift+P or Ctrl+Shift+J anywhere, and on Ctrl+K except in a terminal (where Ctrl+K clears the pane). The box shows the key that works from where you are |
 | Account switcher | Names the Claude and Codex accounts new panes use. Click it to pick another account for new panes; panes already running keep theirs. With no account added yet it leads to Settings, Accounts & keys |
 | Usage pill | Shows how much of your weekly AI allowance is left, for example "Claude 80% left". Click it to open Settings at Accounts & keys. Hover for the reset time |
@@ -84,7 +82,7 @@ Click the Kolux mark at the left end of the top bar (its tooltip says "Kolux men
 |---|---|
 | File | **Settings...** opens Settings (Ctrl+, by default). **Exit** closes the window the way its close button does, which stops every terminal |
 | Edit | Undo, Redo, Cut, Copy, Paste, Select All. In a text box they act on the text. In a terminal pane only **Copy** (the selected text; nothing is copied when nothing is selected) and **Select All** work; Undo, Redo and Cut do nothing there. **Paste** does nothing yet from this menu: use Ctrl+V |
-| View | **Workspace View** has Terminals, ticked (absent in the Classic look). **Appearance** has Toggle Left Sidebar, Toggle Right Sidebar and two ticks: Show Status Bar and Show Titlebar App Name. Each tick matches its switch in [Settings](settings.md) and changes it. Then come Force Reload (Ctrl+Shift+R), Reset Interface Zoom, Zoom Interface In, Zoom Interface Out and Toggle Full Screen |
+| View | **Workspace View** has Terminals, ticked (absent in the Classic look). **Appearance** has Toggle Left Sidebar and two ticks: Show Status Bar and Show Titlebar App Name. Each tick matches its switch in [Settings](settings.md) and changes it. Then come Force Reload (Ctrl+Shift+R), Reset Interface Zoom, Zoom Interface In, Zoom Interface Out and Toggle Full Screen |
 | Window | Minimize, and Zoom (which maximizes the window) |
 | Help | Explore Kolux, Getting Started and Report Crash, then **About Kolux** (the version, Safe Graphics Mode and GPU status) and Check for Updates |
 

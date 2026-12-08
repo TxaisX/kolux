@@ -13,7 +13,7 @@ const rows = () =>
     .filter((l) => /^\| \d\./.test(l))
     .map((l) => l.split("|").map((c) => c.trim()));
 
-test("the step table names the wizard's four screens, in order", () => {
+test("the step table names the wizard's three screens, in order", () => {
   expect(rows().map((r) => r[1])).toEqual(SCREENS.map((s, i) => `${i + 1}. ${s.name}`));
 });
 
@@ -24,7 +24,7 @@ test("the step table no longer describes sample data or kits", () => {
 });
 
 test("the step table says Your work offers Pick a folder, and the last step hands over to the Start form (job 22)", () => {
-  const [, , work, session] = rows();
+  const [, work, session] = rows();
   expect(work[2]).toContain("Pick a folder");
   expect(work[3]).toBe("Continue");
   expect(session[2]).toContain("Start form");
@@ -35,7 +35,7 @@ test("the step table says Your work offers Pick a folder, and the last step hand
 // PR #55 review: with Default agent left on Auto, defaultAgentId is "" and ONB-010 guesses no agent, so Pick a folder
 // opens Add Project and nothing starts; the row must say so instead of promising "your default agent".
 test("the Your work row says the folder starts an agent only once a default was chosen, not on Auto", () => {
-  const [, , work] = rows();
+  const [, work] = rows();
   expect(work[2]).toMatch(/Default agent is Auto/);
   expect(work[2]).not.toMatch(/then starts your default agent/);
 });

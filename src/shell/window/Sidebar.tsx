@@ -20,7 +20,7 @@ export default function WindowSidebar() {
     launching, addChooser, newTab, allAgents, agentPass, refresh,
     createRequest, createName, deleteRequest, renameRequest, setRenameRequest,
     setScreen, setProjects, setOwner, setNames, leftWidth, setDragLeft,
-    openPane, worktreeMenu,
+    worktreeMenu,
   } = useWindow();
   // PKG-2: the project list skips a render when nothing it shows changed (projectsProps.ts). What it runs from its
   // handlers and effects keeps one identity: the window's deeds (store.tsx), and the closures below as callers that
@@ -41,8 +41,6 @@ export default function WindowSidebar() {
     nest: (on: boolean) => saveSetting(NESTING_KEY, on),
     terminal: () => void newTab(null),
     renameTaken: () => setRenameRequest(0),
-    // A session row opens its folder's grid and focuses that pane (paneActions.openPane).
-    focusPane: (key: number) => openPane(key),
     index: (list: Project[], dirs: Record<string, string>, typed: Record<string, string>) => {
       setProjects(list);
       setOwner(dirs);
@@ -64,7 +62,6 @@ export default function WindowSidebar() {
           activeDir={activeDir}
           workDir={workDir}
           onSelect={act.select}
-          onFocusPane={act.focusPane}
           onRemoved={deeds.removed}
           onRemovedAll={deeds.removedAll}
           onSleep={deeds.removedAll}
@@ -76,9 +73,6 @@ export default function WindowSidebar() {
           launching={launching}
           onLaunch={deeds.launch}
           onChat={deeds.newChat}
-          onOpenChat={deeds.openChat}
-          onRenameChat={deeds.renamePane}
-          onCloseChat={deeds.closePane}
           onChoose={deeds.addChooser}
           onTerminal={act.terminal}
           allOff={allSwitchedOff(allAgents, settings)}

@@ -6,16 +6,16 @@ import { chordMatches, chordsOf, labelOf, labelParts, matchEvent, parseChord, re
 
 const key = (k: Partial<KeyLike>): KeyLike => ({ key: "", code: "", ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, ...k });
 
-test("the table registers the 95 carried commands (slim wave 2: Show Code and the Claude Agent Teams new-tab command removed; slim wave B dropped Show Search, Close all editor tabs and Cycle Workspace View, which had nothing left to act on; slim stage 2 dropped view.automations and view.routing with their pages, the 19 editor, file explorer and markdown tab keys with the editor, and the seven that opened the removed screens: Tasks, Inbox, Tower, Floor, Space, the Board statuses and the dashboard toggle; the embedded-browser removal dropped the 8 browser ones; T-727 added view.routing, UX lane C added view.automations and focus.chrome, TERM-053 added tab.search, VIEW-053 added one, T-246-c added the three ui.zoom keys, T-548 added the two account switches, T-611 dropped sidebar.ports.toggle); 47 ship unbound (T-239 bound Reopen closed tab again; the two T-548 account switches ship unbound; T-717 left terminal.closePane unbound, Mod+W is tab.close's) and only workspace rename has a macOS chord only (T-746 gave New agent tab Mod+Alt+T everywhere) (UX lane C gave three Ctrl+Shift chords)", () => {
-  expect(actions.length).toBe(95);
+test("the table registers the 93 carried commands (slim wave 2: Show Code and the Claude Agent Teams new-tab command removed; slim wave B dropped Show Search, Close all editor tabs and Cycle Workspace View, which had nothing left to act on; slim stage 2 dropped view.automations and view.routing with their pages, the 19 editor, file explorer and markdown tab keys with the editor, and the seven that opened the removed screens: Tasks, Inbox, Tower, Floor, Space, the Board statuses and the dashboard toggle; the embedded-browser removal dropped the 8 browser ones; T-727 added view.routing, UX lane C added view.automations and focus.chrome, TERM-053 added tab.search, VIEW-053 added one, T-246-c added the three ui.zoom keys, T-548 added the two account switches, T-611 dropped sidebar.ports.toggle); 46 ship unbound (T-239 bound Reopen closed tab again; the two T-548 account switches ship unbound; T-717 left terminal.closePane unbound, Mod+W is tab.close's) and only workspace rename has a macOS chord only (T-746 gave New agent tab Mod+Alt+T everywhere) (UX lane C gave three Ctrl+Shift chords)", () => {
+  expect(actions.length).toBe(93);
   const ids = new Set(actions.map((a) => a.id));
-  expect(ids.size).toBe(95);
+  expect(ids.size).toBe(93);
   for (const gone of ["sidebar.search.toggle", "tab.closeAll", "view.cycleWorkspaceView"]) expect(ids.has(gone), gone).toBe(false);
   expect(ids.has("sidebar.sourceControl.toggle")).toBe(false); // T-644
   expect(ids.has("tab.newSimulator")).toBe(false);
   expect(ids.has("tab.openQuickCommandsMenu")).toBe(false);
   expect(ids.has("sidebar.ports.toggle")).toBe(false); // T-611: VIEW-079's Ports tab is dropped
-  expect(actions.filter((a) => a.win32.length === 0 && !a.darwin).length).toBe(47);
+  expect(actions.filter((a) => a.win32.length === 0 && !a.darwin).length).toBe(46);
   expect(actions.filter((a) => a.win32.length === 0 && a.darwin).map((a) => a.id).sort()).toEqual(["workspace.rename"]);
   expect(actions.filter((a) => a.id.startsWith("tab.newAgent.")).length).toBe(35);
 });
@@ -107,11 +107,11 @@ test("a file that is not an object keeps the defaults and says so", () => {
 });
 
 test("two custom chords that clash inside their scope are dropped and the defaults stay; defaults may overlap", () => {
-  const map = resolve({ keybindings: { "sidebar.right.toggle": "Mod+Alt+Q", "sidebar.left.toggle": "Mod+Alt+Q" } }, "win32");
-  expect(chordsOf(map, "sidebar.right.toggle")).toEqual(["Mod+L"]);
+  const map = resolve({ keybindings: { "focus.chrome": "Mod+Alt+Q", "sidebar.left.toggle": "Mod+Alt+Q" } }, "win32");
+  expect(chordsOf(map, "focus.chrome")).toEqual(["Mod+F6"]);
   expect(chordsOf(map, "sidebar.left.toggle")).toEqual(["Mod+B"]);
   expect(map.errors.length).toBe(1);
-  expect(map.errors[0]).toContain("Toggle Right Sidebar");
+  expect(map.errors[0]).toContain("Move Focus to the Top Bar");
   // Different scopes may share a chord (a user's Mod+W on the pane close, beside tab.close's).
   const apart = resolve({ keybindings: { "terminal.closePane": "Mod+W" } }, "win32");
   expect(apart.errors).toEqual([]);
@@ -122,11 +122,11 @@ test("two custom chords that clash inside their scope are dropped and the defaul
 });
 
 test("SET-010: a clash names every command on the chord, scope by scope; agents switched off never count", () => {
-  const map = resolve({ keybindings: { "sidebar.checks.toggle": "Mod+Alt+Q", "worktree.navigateUp": "Mod+Alt+Q" } }, "win32");
-  expect(map.clashes).toEqual([{ chord: "Mod+Alt+Q", ids: ["worktree.navigateUp", "sidebar.checks.toggle"] }]);
-  expect(chordsOf(map, "sidebar.checks.toggle"), "the override is ignored").toEqual([]);
-  expect(resolve({ keybindings: { "sidebar.checks.toggle": "Mod+K" } }, "win32").clashes, "terminal scope is apart").toEqual([]);
-  expect(resolve({ keybindings: { "sidebar.checks.toggle": null } }, "win32").clashes, "no chord never clashes").toEqual([]);
+  const map = resolve({ keybindings: { "sidebar.sleeping.toggle": "Mod+Alt+Q", "worktree.navigateUp": "Mod+Alt+Q" } }, "win32");
+  expect(map.clashes).toEqual([{ chord: "Mod+Alt+Q", ids: ["worktree.navigateUp", "sidebar.sleeping.toggle"] }]);
+  expect(chordsOf(map, "sidebar.sleeping.toggle"), "the override is ignored").toEqual([]);
+  expect(resolve({ keybindings: { "sidebar.sleeping.toggle": "Mod+K" } }, "win32").clashes, "terminal scope is apart").toEqual([]);
+  expect(resolve({ keybindings: { "sidebar.sleeping.toggle": null } }, "win32").clashes, "no chord never clashes").toEqual([]);
   const agent = { keybindings: { "tab.newTerminal": "Mod+Alt+Q", "tab.newAgent.aider": "Mod+Alt+Q" } };
   expect(resolve(agent, "win32").clashes[0].ids).toEqual(["tab.newTerminal", "tab.newAgent.aider"]);
   const off = resolve(agent, "win32", ["tab.newAgent.aider"]);

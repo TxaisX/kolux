@@ -23,7 +23,7 @@ afterEach(async () => {
 async function open(screen: string) {
   const { default: TopBar } = await import("../TopBar");
   const calls: string[] = [];
-  const m = await mount(createElement(TopBar, { screen: screen as never, onScreen: (s: string) => calls.push(`screen ${s}`), onSearch: () => calls.push("search"), sidebarOpen: true, onToggleSidebar: () => {}, rightOpen: false, onToggleRight: () => {} }), doc);
+  const m = await mount(createElement(TopBar, { screen: screen as never, onScreen: (s: string) => calls.push(`screen ${s}`), onSearch: () => calls.push("search"), sidebarOpen: true, onToggleSidebar: () => {} }), doc);
   unmount = m.unmount;
   await settle();
   return { c: m.container as FakeNode, calls };

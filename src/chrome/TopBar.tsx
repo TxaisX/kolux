@@ -1,5 +1,5 @@
 // The 36 px top bar (DESIGN.md section 4): app mark, overflow, sidebar toggle, back/forward on
-// the left; the centred screen switcher (Terminals alone since 2026-11-19); panel toggle, search hint,
+// the left; the centred screen switcher (Terminals alone since 2026-11-19), search hint,
 // usage pill and the window's own minimize / maximize / close on the right. The bar is the
 // window's drag region (the window has no OS title bar): T-620, a press anywhere on it that is not a
 // control moves the window ("deep"); the switcher's frame and the pop-up menus drawn inside the bar opt
@@ -8,7 +8,7 @@
 // from the keymap (T-005), so an edit to ~/.kolux/keybindings.json changes the chips.
 import { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { ArrowLeft, ArrowRight, Close, Mark, Maximize, Minimize, PanelLeft, PanelRight, Restore, Search } from "./icons";
+import { ArrowLeft, ArrowRight, Close, Mark, Maximize, Minimize, PanelLeft, Restore, Search } from "./icons";
 import { Kbd, useKeymap } from "../keys/KeymapContext";
 import { usePaletteHint } from "../keys/paletteKey";
 import UsagePill from "../usage/UsagePill";
@@ -34,10 +34,10 @@ export const screens: Array<{ id: Screen; label: string }> = [
 
 /** `classic` (SET-037): the Classic look has no screen switcher; the window stays on Terminals.
  * `sidebarWidth` (T-049-c): Classic draws a title header exactly as wide as the left sidebar card, so it follows the card. */
-export type TopBarProps = { screen: Screen; classic?: boolean; sidebarWidth?: number; onScreen: (s: Screen) => void; sidebarOpen: boolean; onToggleSidebar: () => void; rightOpen: boolean; onToggleRight: () => void; appName?: boolean; installed?: string[]; onSearch?: () => void; onBack?: () => void; onForward?: () => void; fullPage?: boolean; codexAccount?: boolean; appMenu?: boolean; uiZoom?: number; onNotice?: (text: string) => void };
+export type TopBarProps = { screen: Screen; classic?: boolean; sidebarWidth?: number; onScreen: (s: Screen) => void; sidebarOpen: boolean; onToggleSidebar: () => void; appName?: boolean; installed?: string[]; onSearch?: () => void; onBack?: () => void; onForward?: () => void; codexAccount?: boolean; appMenu?: boolean; uiZoom?: number; onNotice?: (text: string) => void };
 
 /** `appName` (SET-020): the app name beside the mark, off by default (DT-A6). */
-export default function TopBar({ screen, classic = false, sidebarWidth, onScreen, sidebarOpen, onToggleSidebar, rightOpen, onToggleRight, appName = false, installed = [], onSearch, onBack, onForward, fullPage = false, codexAccount = false, appMenu = false, uiZoom = 1, onNotice }: TopBarProps) {
+export default function TopBar({ screen, classic = false, sidebarWidth, onScreen, sidebarOpen, onToggleSidebar, appName = false, installed = [], onSearch, onBack, onForward, codexAccount = false, appMenu = false, uiZoom = 1, onNotice }: TopBarProps) {
   usePackLoaded();
   const [maximized, setMaximized] = useState(false);
   // USAGE-008 / VIEW-008: a pill per provider, only with a weekly figure (or Codex's refused
@@ -116,10 +116,6 @@ export default function TopBar({ screen, classic = false, sidebarWidth, onScreen
       )}
 
       <div className="topbar-right">
-        {/* VIEW-009: while a full page shows, the right sidebar and its control are hidden. */}
-        <button className="ib panel" data-testid="right-sidebar-toggle" hidden={fullPage} title={rightOpen ? "Hide the right panel" : "Show the right panel"} aria-pressed={rightOpen} onClick={onToggleRight}>
-          <PanelRight />
-        </button>
         <button className="searchbox" title="Go to a workspace, tab, project or setting, or run a command" onClick={onSearch}>
           <Search />
           <span className="ph">Go to / Run a command</span>

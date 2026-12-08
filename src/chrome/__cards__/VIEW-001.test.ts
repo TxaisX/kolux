@@ -24,7 +24,7 @@ test("clicking Terminals selects exactly that label, and Classic has no switch",
   const { default: TopBar } = await import("../TopBar");
   const Bar = ({ classic }: { classic: boolean }) => {
     const [screen, setScreen] = useState<"terminals">("terminals");
-    return createElement(TopBar, { screen, classic, onScreen: setScreen as never, sidebarOpen: true, onToggleSidebar: () => {}, rightOpen: false, onToggleRight: () => {} });
+    return createElement(TopBar, { screen, classic, onScreen: setScreen as never, sidebarOpen: true, onToggleSidebar: () => {} });
   };
   const m = await mount(createElement(Bar, { classic: false }), doc);
   unmount = m.unmount;
