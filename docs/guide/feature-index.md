@@ -338,8 +338,8 @@ Rows whose guide page reads "removed" describe features that were taken out in t
 | T-144-d | Terminal font settings reach the terminal live. | [Settings](settings.md) |
 | T-145-a | Terminals use Kolux dark colours by default and a light scheme in light mode. | [Settings](settings.md) |
 | T-145-b | Terminal colour answers to programs are measured and match what programs ask. | [Terminals](terminals.md) |
-| T-146-a | The right sidebar opens, closes, resizes and remembers its tab. | [Getting started](getting-started.md) |
-| T-146-b | The right sidebar's Checks tab, a More menu for tabs that do not fit, and Try again when a panel breaks. | [Projects and folders](projects-and-worktrees.md) |
+| T-146-a | Removed 2026-12-08: the right sidebar is no longer shown. | removed |
+| T-146-b | Removed 2026-12-08: the right sidebar and its Checks tab are no longer shown. | removed |
 | T-146-c | Settings sets a different theme per screen under Appearance, Mode. | [Settings](settings.md) |
 | T-146-f | Escape inside a text field never leaves a full page. | [Getting started](getting-started.md) |
 | T-147 | The status bar can be shown, hidden and its items chosen. | [Settings](settings.md) |
@@ -427,9 +427,9 @@ Rows whose guide page reads "removed" describe features that were taken out in t
 | T-205 | Removed 2026-10-28 (T-568): kits no longer exist, so nothing starts one. | [Getting started](getting-started.md) |
 | T-206 | Removed 2026-10-28 (T-568): kit roles and their result files are gone. | [Getting started](getting-started.md) |
 | T-206-b | Removed 2026-10-28 (T-568): kit rows are gone; a usage limit or sign-in stop shows on the pane instead. | [Getting started](getting-started.md) |
-| T-207 | A four-screen guided first run floats over the app. | [Getting started](getting-started.md) |
-| T-207-b | The first AI connected during the wizard is recorded as a milestone. | [Getting started](getting-started.md) |
-| T-207-c | The first-connection milestone is also recorded from the wizard's Connect cards. | [Getting started](getting-started.md) |
+| T-207 | A three-step guided first run floats over the app. | [Getting started](getting-started.md) |
+| T-207-b | Connecting the first AI is recorded as a milestone. | [Getting started](getting-started.md) |
+| T-207-c | Removed 2026-12-08: the wizard's Connect cards are gone; the AI connections page in Settings records the same milestone. | [Settings](settings.md) |
 | T-208 | Leaving the wizard asks first and says how to return. | [Getting started](getting-started.md) |
 | T-209-a | Newcomer screens use plain words, checked against jargon. | [Getting started](getting-started.md) |
 | T-209-b | The wizard and folder-without-Git dialog follow the plain-words rules. | [Getting started](getting-started.md) |
@@ -563,4 +563,4 @@ Rows whose guide page reads "removed" describe features that were taken out in t
 | T-325 | The Agents page shows a Claude Code, OpenClaude or Codex session as a live chat with each message once and in order. | removed |
 | T-326 | Chat folds the agent's work: Thought rows, steps, file edits as diff cards, a subagent row and busy timers. | removed |
 | T-327 | A chat message box that types into the agent's terminal and follows the newest message; it holds a send while the agent is asking, and Request changes on a plan waits until the agent leaves its menu. | removed |
-<!-- verified against: PLAN.md at bf88bbb3 -->
+<!-- verified against: PLAN.md at c5050c10 -->

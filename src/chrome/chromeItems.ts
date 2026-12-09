@@ -25,7 +25,7 @@ export function windowSummary(s: Record<string, unknown>): string {
 // state to the menu on every change (screen, chrome switches, shortcuts), so the menu's ticks agree
 // with each Settings switch (SET-020) and its accelerators follow the Shortcuts page (SET-009).
 /** Menu items that carry the in-app shortcut of the keymap action with the same id. */
-export const MENU_SHORTCUT_IDS = ["app.settings", "app.forceReload", "sidebar.left.toggle", "sidebar.right.toggle", "zoom.in", "zoom.out", "zoom.reset"] as const;
+export const MENU_SHORTCUT_IDS = ["app.settings", "app.forceReload", "sidebar.left.toggle", "zoom.in", "zoom.out", "zoom.reset"] as const;
 /** Menu items whose hint is the chord of a keymap action with another id: the menu zoom is the saved
  *  interface zoom (SET-019), which has its own keys, while zoom.* in the keymap is a browser tab's own
  *  zoom (BROW-012). No terminal has a zoom of its own: TERM-078 sizes every terminal from one setting.

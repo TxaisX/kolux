@@ -239,10 +239,10 @@ test("job 43 F5: a project added while Add project is still being reached: the l
   expect(app.now().wizard).toBeNull();
   app.now().projectAdded("C:/other-way", null);
   await app.settle();
-  expect(app.now().wizard).toBe(3);
+  expect(app.now().wizard).toBe(2);
   release();
   await app.settle();
-  expect(app.now().wizard).toBe(3);
+  expect(app.now().wizard).toBe(2);
   expect(toasts).not.toContain("Could not open Add project. Try again.");
 });
 
@@ -278,7 +278,7 @@ test("T-796: Pick a folder from the Your work screen returns to the last screen 
   expect(heard).toContain("add-project");
   app.now().projectAdded("C:/new", "main");
   await app.settle();
-  expect(app.now().wizard).toBe(3); // the last screen
+  expect(app.now().wizard).toBe(2); // the last screen
   expect(closes).toEqual([]);
   expect(started).toEqual([]); // no agent is started behind the user's back; the last screen asks
   expect(calls).toContain("onboarding_step");
@@ -310,7 +310,7 @@ test("job 22: with no folder and no AI the button still hands over to the form; 
   app.now().wizardSession(open);
   await app.settle();
   expect(open).not.toHaveBeenCalled();
-  expect(app.now().wizard).toBe(3); // still up, on the last screen
+  expect(app.now().wizard).toBe(2); // still up, on the last screen
   expect(toasts).toHaveLength(1);
   store.closeOk = true;
   app.now().wizardSession(open); // the same button again: the stored close is tried once more, with its hand-over

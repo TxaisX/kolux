@@ -1,22 +1,18 @@
 // Cycle 3 (the WindowView split): the top bar and the four things it does, moved out of
 // shell/WindowView.tsx as they were. VIEW-005 / VIEW-011 keep the screen and the page; SET-020 and
 // VIEW-011 shows the app name only when Settings says so.
-import { useSyncExternalStore } from "react";
 import TopBar from "../../chrome/TopBar";
 import { chromeShown } from "../../chrome/chromeItems";
 import { stepAllowed, travel } from "../../projects/nav";
 import { zoomFactor } from "../../settings/zoom";
-import { isNarrow, leftShown, watchNarrow } from "./narrow";
 import { useWindow } from "./store";
 
 export default function WindowTopBar() {
   const {
-    settings, screen, setScreen, classic, leftWidth, terminals, setPalette,
-    installedIds, codex, sidebarOpen, setSidebarOpen, fullPage, right, saveRight, showRight, step,
-    hist, stillThere, settingsOpen, setNotice, rightAside,
+    settings, screen, setScreen, classic, leftWidth, setPalette,
+    installedIds, codex, sidebarOpen, setSidebarOpen, step,
+    hist, stillThere, settingsOpen, setNotice,
   } = useWindow();
-  const narrow = useSyncExternalStore(watchNarrow, isNarrow); // T-705 (DT-C141): redraws when the window crosses 900 px
-  // T-699 (DT-C135): in a narrow window the left sidebar steps aside while the right one shows (styles.css).
   return (
     <TopBar
       appName={chromeShown(settings, "titleBarAppName")}
@@ -27,6 +23,6 @@ export default function WindowTopBar() {
       onNotice={setNotice}
       uiZoom={zoomFactor()}
       onScreen={setScreen}
-      installed={installedIds} codexAccount={codex.accounts.length > 0} onSearch={() => setPalette(true)} onBack={!stepAllowed(screen === "terminals", settingsOpen) || travel(hist, -1, stillThere) === null ? undefined : () => step(-1)} onForward={!stepAllowed(screen === "terminals", settingsOpen) || travel(hist, 1, stillThere) === null ? undefined : () => step(1)} sidebarOpen={leftShown(sidebarOpen, narrow, rightAside.current.shown /* filled by App.tsx before the drawing */)} onToggleSidebar={() => setSidebarOpen((o) => !o)} fullPage={fullPage} rightOpen={terminals && right.open} onToggleRight={() => (terminals && right.open ? saveRight({ open: false }) : showRight(right.tab))} />
+      installed={installedIds} codexAccount={codex.accounts.length > 0} onSearch={() => setPalette(true)} onBack={!stepAllowed(screen === "terminals", settingsOpen) || travel(hist, -1, stillThere) === null ? undefined : () => step(-1)} onForward={!stepAllowed(screen === "terminals", settingsOpen) || travel(hist, 1, stillThere) === null ? undefined : () => step(1)} sidebarOpen={sidebarOpen} onToggleSidebar={() => setSidebarOpen((o) => !o)} />
   );
 }

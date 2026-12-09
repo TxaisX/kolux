@@ -1,13 +1,13 @@
 // The window's drawing. Cycle 2 moved it out of App.tsx as one file (this one, 1,077 lines); cycle 3
 // split it into one module per surface under shell/window, behind one store: the top bar, the dialogs
-// and menus, the left card and Agents rail, the content column and its grid, one pane, the right
-// sidebar, and the window-wide hosts. This file only puts them in the order the window had, so the
-// element tree is still the one App.tsx returned.
+// and menus, the left card and Agents rail, the content column and its grid, one pane, and the
+// window-wide hosts. This file only puts them in the order the window had, so the element tree is
+// still the one App.tsx returned. The right sidebar is gone (2026-12-08: it held Checks, Attached,
+// history and insights, none of which the terminal-first window needs).
 import Tip from "../chrome/Tip";
 import Content from "./window/Content";
 import Dialogs from "./window/Dialogs";
 import Hosts from "./window/Hosts";
-import Right from "./window/Right";
 import Sidebar from "./window/Sidebar";
 import WindowTopBar from "./window/TopBar";
 import { WindowStoreProvider, useWindow } from "./window/store";
@@ -35,7 +35,6 @@ function WindowSurfaces() {
         <Dialogs />
         <Sidebar />
         <Content />
-        <Right />
       </div>
       <Hosts />
     </div>

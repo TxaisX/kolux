@@ -6,15 +6,15 @@ import { START_MAIN, WizardView } from "./Wizard";
 import { jargon } from "../glossary";
 
 const view = (at: number, more: Record<string, unknown> = {}) =>
-  renderToString(createElement(WizardView, { at, connected: false, ping: true, hooks: true, onHooks() {}, onPing() {}, onBack() {}, onMain() {}, onSecondary() {}, onPickFolder() {}, ...more }));
+  renderToString(createElement(WizardView, { at, ping: true, hooks: true, onHooks() {}, onPing() {}, onBack() {}, onMain() {}, onPickFolder() {}, ...more }));
 
-test("ONB-001: the wizard opens after the last screen it finished, within the four", () => {
-  expect(SCREENS.map((s) => s.id)).toEqual(["welcome", "connect", "work", "session"]);
+test("ONB-001: the wizard opens after the last screen it finished, within the three", () => {
+  expect(SCREENS.map((s) => s.id)).toEqual(["welcome", "work", "session"]);
   expect(openAt(null)).toBeNull();
   expect(openAt({ step: -1 })).toBe(0);
+  expect(openAt({ step: 0 })).toBe(1);
   expect(openAt({ step: 1 })).toBe(2);
-  expect(openAt({ step: 3 })).toBe(3);
-  expect(openAt({ step: 7 })).toBe(3);
+  expect(openAt({ step: 7 })).toBe(2);
 });
 
 test("ONB-001: Ctrl+Enter fires the main button, never from a text field, mid-composition or while it is off", () => {
@@ -31,11 +31,12 @@ test("ONB-001: Ctrl+Enter fires the main button, never from a text field, mid-co
   expect(chordFires(key({ key: "a" }), false)).toBe(false);
 });
 
-test("ONB-001 / ONB-002: screen one of four, its bars, no Back, three AI tiles and Get started", () => {
+test("ONB-001 / ONB-002: screen one of three, its bars, no Back, three AI tiles and Get started", () => {
   const html = view(0);
-  expect(html).toContain("1 of 4");
-  expect(html.match(/class="onb-bar[^"]*"/g)).toEqual(['class="onb-bar now"', 'class="onb-bar"', 'class="onb-bar"', 'class="onb-bar"']);
-  expect(html).toContain('title="Connect an AI"');
+  expect(html).toContain("1 of 3");
+  expect(html.match(/class="onb-bar[^"]*"/g)).toEqual(['class="onb-bar now"', 'class="onb-bar"', 'class="onb-bar"']);
+  expect(html).toContain('title="Your work"');
+  expect(html).not.toContain("Connect an AI");
   expect(html).not.toContain(">Back<");
   for (const ai of ["Claude", "Codex", "Grok"]) expect(html).toContain(`aria-label="${ai} at work"`);
   expect(html.match(/onb-dot/g)?.length).toBe(3);
@@ -43,19 +44,19 @@ test("ONB-001 / ONB-002: screen one of four, its bars, no Back, three AI tiles a
   expect(html).toContain("data-tauri-drag-region");
 });
 
-test("ONB-003: Continue waits for a connected AI; I'll do this later always moves on; Back shows", () => {
-  const off = view(1, { cards: createElement("div", { className: "cards-here" }) });
-  expect(off).toContain("2 of 4");
-  expect(off).toContain('class="onb-bar done"');
-  expect(off).toContain(">Back<");
-  expect(off).toContain("cards-here");
-  expect(off).toMatch(/<button[^>]*disabled=""[^>]*>Continue/);
-  expect(off).toMatch(/<button class="btn onb-secondary"[^>]*>I’ll do this later<\/button>/);
-  expect(view(1, { connected: true })).not.toMatch(/<button[^>]*disabled=""[^>]*>Continue/);
+test("ONB-003: the Connect an AI screen is gone; Your work's Continue needs a folder and there is no later button", () => {
+  const work = view(1);
+  expect(work).toContain("2 of 3");
+  expect(work).toContain('class="onb-bar done"');
+  expect(work).toContain(">Back<");
+  expect(work).toContain("Pick a folder");
+  expect(work).not.toMatch(/<button[^>]*disabled=""[^>]*>Continue/);
+  expect(work).not.toContain("onb-secondary");
+  expect(work).not.toContain("I’ll do this later");
 });
 
 test("ONB-004: the work screen offers Pick a folder and Continue; kits and sample data are gone", () => {
-  const html = view(2);
+  const html = view(1);
   expect(html).toContain("Pick a folder");
   expect(html).not.toContain("onb-sample");
   expect(html).not.toContain("sample data");
@@ -63,16 +64,18 @@ test("ONB-004: the work screen offers Pick a folder and Continue; kits and sampl
 });
 
 test("ONB-005 / job 22: the last screen has the finish switch on and the Start form hand-over as its main button", () => {
-  const html = view(3);
-  expect(html).toContain("4 of 4");
+  const html = view(2);
+  expect(html).toContain("3 of 3");
   expect(html).toMatch(/<input type="checkbox" role="switch" checked=""/);
   expect(html).toMatch(new RegExp(`>${START_MAIN}<span`));
   expect(html).not.toContain("kit");
-  expect(view(3, { ping: false })).not.toMatch(/role="switch" checked=""/);
+  const pingSwitch = (page: string) => /<label class="onb-ping"><input[^>]*>/.exec(page)?.[0] ?? "";
+  expect(pingSwitch(html)).toContain('checked=""');
+  expect(pingSwitch(view(2, { ping: false }))).not.toContain('checked=""');
 });
 
 test("ONB-036: the wizard's own words keep to plain words", () => {
-  for (const at of [0, 1, 2, 3]) {
+  for (const at of [0, 1, 2]) {
     const text = view(at).replace(/<[^>]+>/g, " ");
     expect(jargon(text)).toEqual([]);
   }
@@ -286,14 +289,14 @@ test("ONB-006: the wizard's close button has an accessible name, and the dialog 
   expect(html).toMatch(/role="dialog"[^>]*tabindex="-1"/i);
 });
 
-// T-796 (p4a-04): step 3 holds Continue back until a folder exists, or says Skip. Job 22: step 4 hands over to the Start form.
+// T-796 (p4a-04): Your work holds Continue back until a folder exists, or says Skip. Job 22: the last screen hands over to the Start form.
 test("T-796: with no folder the Your work screen greys Continue, says why and offers Skip for now; with one it does neither", () => {
-  const none = view(2, { hasFolder: false });
+  const none = view(1, { hasFolder: false });
   expect(none).toMatch(/<button[^>]*disabled=""[^>]*>Continue/);
   expect(none).toContain('class="onb-gap onb-why"');
   expect(none).toContain("Pick a folder to continue");
   expect(none).toMatch(/<button class="btn onb-secondary"[^>]*>Skip for now<\/button>/);
-  const some = view(2, { hasFolder: true });
+  const some = view(1, { hasFolder: true });
   expect(some).not.toMatch(/<button[^>]*disabled=""[^>]*>Continue/);
   expect(some).not.toContain("Skip for now");
   expect(some).not.toContain("onb-why");
@@ -302,7 +305,7 @@ test("T-796: with no folder the Your work screen greys Continue, says why and of
 // Job 22: the AI pick moved to the Start form (FROZEN decision 8); the last screen lists no agents.
 test("job 22: the last screen lists no agents and its button reads the same with or without a folder", () => {
   for (const hasFolder of [true, false]) {
-    const html = view(3, { hasFolder });
+    const html = view(2, { hasFolder });
     expect(html).not.toContain('role="radiogroup"');
     expect(html).not.toContain('type="radio"');
     expect(html).toMatch(new RegExp(`>${START_MAIN}<span`));

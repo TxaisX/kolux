@@ -9,17 +9,18 @@ use std::sync::Mutex;
 use tauri::State;
 
 const KEY: &str = "onboarding";
-/// COMPAT (ONB-007): the wizard version this record belongs to.
-pub const VERSION: u32 = 7;
-/// The four screens are 0..=3.
-const LAST: i32 = 3;
+/// COMPAT (ONB-007): the wizard version this record belongs to. 8 is the three-screen wizard
+/// (2026-12-08: the Connect an AI screen went).
+pub const VERSION: u32 = 8;
+/// The three screens are 0..=2.
+const LAST: i32 = 2;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Onboarding {
     #[serde(default)]
     pub version: u32,
-    /// The last screen finished, 0..=3; -1 when none.
+    /// The last screen finished, 0..=2; -1 when none.
     #[serde(default = "none_finished")]
     pub step: i32,
     /// Milliseconds since 1970 when the wizard closed; none while it is open.
@@ -45,25 +46,40 @@ fn raw(store: &Store) -> Option<Onboarding> {
 /// default (no allowed source gives the old numbers): it is the version just before this one, and
 /// every version below it is the older five-step wizard. Txais may overrule in AFTER.
 const VIEW_CHOICE_VERSION: u32 = 6;
+/// ONB-008: the four-screen wizard whose second screen was Connect an AI. That screen went in
+/// version 8, so its step loses one: a record that finished connect resumes at Your work.
+const FOUR_SCREEN_VERSION: u32 = 7;
 /// ONB-008: a completed older record with at least this many steps maps to the last screen.
 const ENOUGH_STEPS: i32 = 3;
 
-/// ONB-008: the screen an older wizard's progress stands on in the four-screen wizard. A record with
-/// no version, or this version, is kept as it is; the view-choice version moves back by one past that
-/// screen; the five-step wizard restarts at screen one (even when dismissed), except a completed
-/// record with enough steps, which maps to the last screen.
+/// ONB-008: a step in the four-screen wizard's numbering, moved to the three-screen numbering.
+/// Step 0 (welcome) stays; every later screen moves back one because connect is gone.
+fn without_connect(step: i32) -> i32 {
+    if step <= 0 {
+        step
+    } else {
+        step - 1
+    }
+}
+
+/// ONB-008: the screen an older wizard's progress stands on in the three-screen wizard. A record
+/// with no version, or this version, is kept as it is; the four-screen version loses its connect
+/// screen; the view-choice version moves back one past that screen, then loses connect; the
+/// five-step wizard restarts at screen one (even when dismissed), except a completed record with
+/// enough steps, which maps to the last screen.
 fn carried_step(rec: &Onboarding) -> i32 {
     match rec.version {
         0 => rec.step,
         VERSION.. => rec.step,
-        VIEW_CHOICE_VERSION => (rec.step - 1).max(rec.step.min(0)),
+        FOUR_SCREEN_VERSION => without_connect(rec.step),
+        VIEW_CHOICE_VERSION => without_connect((rec.step - 1).max(rec.step.min(0))),
         _ if rec.outcome.as_deref() == Some("completed") && rec.step >= ENOUGH_STEPS => LAST,
-        _ if rec.outcome.as_deref() == Some("completed") => rec.step,
+        _ if rec.outcome.as_deref() == Some("completed") => without_connect(rec.step),
         _ => -1,
     }
 }
 
-/// ONB-008: progress held within the four screens, the version raised to this one, and a close
+/// ONB-008: progress held within the three screens, the version raised to this one, and a close
 /// time filled in when an outcome has none. Fields this version does not read are kept as they are.
 fn upgraded(mut rec: Onboarding, now: u64) -> Onboarding {
     rec.step = carried_step(&rec);
@@ -502,12 +518,12 @@ mod tests {
     }
 
     #[test]
-    fn steps_stay_in_the_four_screens_and_a_close_is_final() {
+    fn steps_stay_in_the_three_screens_and_a_close_is_final() {
         let open = Onboarding { version: VERSION, step: -1, closed_at: None, outcome: None, rest: Default::default() };
-        assert_eq!(stepped(open.clone(), 9).step, 3);
+        assert_eq!(stepped(open.clone(), 9).step, 2);
         assert_eq!(stepped(open.clone(), 1).step, 1);
         let done = closed(stepped(open.clone(), 1), "completed", 50).unwrap();
-        assert_eq!((done.step, done.closed_at, done.outcome.as_deref()), (3, Some(50), Some("completed")));
+        assert_eq!((done.step, done.closed_at, done.outcome.as_deref()), (2, Some(50), Some("completed")));
         assert_eq!(stepped(done.clone(), 0), done);
         assert_eq!(closed(done.clone(), "dismissed", 60).unwrap(), done);
         let skipped = closed(stepped(open.clone(), 1), "dismissed", 70).unwrap();
@@ -524,10 +540,10 @@ mod tests {
         s.set(KEY, r#"{"step":9,"outcome":"dismissed","checklist":[true]}"#).unwrap();
         first_start(&s, 4).unwrap();
         let rec = load(&s).unwrap();
-        assert_eq!((rec.version, rec.step, rec.outcome.as_deref()), (VERSION, 3, Some("dismissed")));
+        assert_eq!((rec.version, rec.step, rec.outcome.as_deref()), (VERSION, 2, Some("dismissed")));
         assert!(rec.closed_at.is_some(), "an outcome with no close time gets one");
         let raw = s.get(KEY).unwrap().unwrap();
-        assert!(raw.contains(r#""version":7"#) && raw.contains(r#""checklist":[true]"#), "the raised version is stored, the rest kept: {raw}");
+        assert!(raw.contains(r#""version":8"#) && raw.contains(r#""checklist":[true]"#), "the raised version is stored, the rest kept: {raw}");
         s.set(KEY, r#"{"version":6}"#).unwrap();
         assert_eq!(load(&s), Some(Onboarding { version: VERSION, step: -1, closed_at: None, outcome: None, rest: Default::default() }), "missing fields read as nothing finished");
         drop(s);
@@ -546,29 +562,33 @@ mod tests {
 
     /// ONB-008 (T-208-c): older wizards' progress lands on the same visible screen, or on screen one.
     #[test]
-    fn older_wizard_progress_maps_onto_the_four_screens() {
+    fn older_wizard_progress_maps_onto_the_three_screens() {
         let at = |version: u32, step: i32, outcome: Option<&str>| {
             let rec = Onboarding { version, step, closed_at: None, outcome: outcome.map(Into::into), rest: Default::default() };
             let up = upgraded(rec, 5);
             (up.version, up.step)
         };
-        // The view-choice version: past that screen, one back; before it, unchanged.
-        assert_eq!(at(VIEW_CHOICE_VERSION, 2, None), (VERSION, 1), "finished connect: connect was screen 3, now 2");
-        assert_eq!(at(VIEW_CHOICE_VERSION, 1, None), (VERSION, 0), "finished the view choice: resumes at connect");
+        // The four-screen version: the connect screen went, so every step after welcome loses one.
+        assert_eq!(at(FOUR_SCREEN_VERSION, 1, None), (VERSION, 0), "finished connect: resumes at Your work");
+        assert_eq!(at(FOUR_SCREEN_VERSION, 2, None), (VERSION, 1), "finished Your work: resumes at Start your agents");
+        assert_eq!(at(FOUR_SCREEN_VERSION, 3, Some("completed")), (VERSION, LAST));
+        // The view-choice version: past that screen, one back; then connect goes too.
+        assert_eq!(at(VIEW_CHOICE_VERSION, 2, None), (VERSION, 0), "finished connect: connect was screen 4, now gone");
+        assert_eq!(at(VIEW_CHOICE_VERSION, 1, None), (VERSION, 0), "finished the view choice: resumes at Your work");
         assert_eq!(at(VIEW_CHOICE_VERSION, 0, None), (VERSION, 0));
         assert_eq!(at(VIEW_CHOICE_VERSION, -1, None), (VERSION, -1));
-        assert_eq!(at(VIEW_CHOICE_VERSION, 4, Some("completed")), (VERSION, 3));
+        assert_eq!(at(VIEW_CHOICE_VERSION, 4, Some("completed")), (VERSION, LAST));
         // The five-step wizard: unfinished progress restarts at screen one, even when dismissed.
         assert_eq!(at(5, 3, None), (VERSION, -1));
         assert_eq!(at(5, 3, Some("dismissed")), (VERSION, -1));
         assert_eq!(at(1, 0, None), (VERSION, -1));
-        // A completed older record with enough steps maps to the last screen; one with fewer keeps its step.
+        // A completed older record with enough steps maps to the last screen; one with fewer loses connect.
         assert_eq!(at(5, 4, Some("completed")), (VERSION, LAST));
         assert_eq!(at(5, 3, Some("completed")), (VERSION, LAST));
-        assert_eq!(at(5, 1, Some("completed")), (VERSION, 1));
-        // This version, and a record with no version, are only held within the four screens.
-        assert_eq!(at(VERSION, 2, None), (VERSION, 2));
-        assert_eq!(at(VERSION, 9, None), (VERSION, 3));
+        assert_eq!(at(5, 1, Some("completed")), (VERSION, 0));
+        // This version, and a record with no version, are only held within the three screens.
+        assert_eq!(at(VERSION, 1, None), (VERSION, 1));
+        assert_eq!(at(VERSION, 9, None), (VERSION, LAST));
         assert_eq!(at(0, 2, None), (VERSION, 2));
         // Raising the version stores once: a second pass changes nothing.
         let once = upgraded(Onboarding { version: VIEW_CHOICE_VERSION, step: 3, closed_at: None, outcome: None, rest: Default::default() }, 5);

@@ -177,7 +177,6 @@ pub fn spec(os: Os, s: &MenuState) -> Vec<Node> {
                 label: "Appearance",
                 items: vec![
                     item("sidebar.left.toggle", "Toggle Left Sidebar"),
-                    item("sidebar.right.toggle", "Toggle Right Sidebar"),
                     Node::Sep,
                     check("set.statusBarVisible", "Show Status Bar", s.status_bar_visible),
                     check("set.titleBarAppName", "Show Titlebar App Name", s.title_bar_app_name),
@@ -559,7 +558,7 @@ mod tests {
         let mut s = state("terminals");
         let bar = spec(Os::Windows, &s);
         let look = sub(sub(&bar, "View"), "Appearance");
-        assert_eq!(ids(look), ["sidebar.left.toggle", "sidebar.right.toggle", "set.statusBarVisible", "set.titleBarAppName"]);
+        assert_eq!(ids(look), ["sidebar.left.toggle", "set.statusBarVisible", "set.titleBarAppName"]);
         assert_eq!(ticked(look), ["set.statusBarVisible"]);
         // Showing the app name and hiding the status bar rebuild a different menu.
         s.title_bar_app_name = true;

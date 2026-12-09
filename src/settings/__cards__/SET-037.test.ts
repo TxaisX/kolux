@@ -37,7 +37,7 @@ async function window_(initial: Record<string, unknown>) {
       saved.push(patch);
       setSettings((s) => ({ ...s, ...patch }));
     };
-    return createElement("div", null, createElement(TopBar, { screen, classic, onScreen: setScreen as never, sidebarOpen: true, onToggleSidebar: () => {}, rightOpen: false, onToggleRight: () => {} }), createElement(GeneralView, { settings, onSave }));
+    return createElement("div", null, createElement(TopBar, { screen, classic, onScreen: setScreen as never, sidebarOpen: true, onToggleSidebar: () => {} }), createElement(GeneralView, { settings, onSave }));
   };
   const m = await mount(createElement(Window), doc);
   unmount = m.unmount;

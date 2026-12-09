@@ -276,32 +276,6 @@ input { font: inherit; }
 .sb-new { display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; margin: 4px 8px 8px; border: 1px solid var(--button-border); border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--fg); }
 .sb-new:hover { background: var(--row-selected); }
 
-/* Everyday (2026-11-20): one plain folder above the projects, with its chats behind a chevron. */
-.sb-everyday { margin: 0 4px 2px; padding-bottom: 4px; border-bottom: 1px solid var(--line-subtle); }
-.sb-everyday-head { display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--fg-row); font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; }
-.sb-everyday-head:hover, .sb-everyday-head:focus-visible { background: var(--chip-bg); }
-.sb-everyday-head .agent-mark { display: inline-flex; flex: none; color: var(--fg-muted); }
-.sb-everyday-head .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sb-everyday-head .chev { display: inline-flex; flex: none; color: var(--fg-faint); transition: transform 120ms; }
-.sb-everyday[data-open] .sb-everyday-head .chev { transform: rotate(180deg); }
-.sb-everyday .dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--dot-idle); }
-.sb-everyday .dot.working { background: var(--working); }
-.sb-everyday .dot.done { background: var(--done-icon); }
-.sb-everyday .dot.failed, .sb-everyday .dot.unreachable { background: var(--status-bad); }
-.sb-everyday .dot.permission, .sb-everyday .dot.blocked, .sb-everyday .dot.waiting, .sb-everyday .dot.interrupted { background: var(--working-icon); }
-.sb-everyday-list { display: flex; flex-direction: column; gap: 1px; max-height: 34vh; overflow-y: auto; padding: 2px 0 6px 22px; }
-.sb-everyday-empty { padding: 2px 8px 6px; font-size: 12px; line-height: 1.45; color: var(--fg-faint); }
-.sb-everyday-row, .sb-everyday-new { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 27px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--fg-row); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
-.sb-everyday-row:hover, .sb-everyday-row:focus-visible, .sb-everyday-new:hover, .sb-everyday-new:focus-visible { background: var(--chip-bg); color: var(--fg); }
-.sb-everyday-row .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* A kept chat whose tab is closed (2026-11-21): dimmed, so a saved conversation reads as history until opened. */
-.sb-everyday-row[data-closed] { color: var(--fg-muted); }
-.sb-everyday-row[data-closed] .dot { background: var(--line-subtle); }
-.sb-everyday-row .rename { flex: 1; min-width: 0; }
-.sb-everyday-new { color: var(--fg-muted); }
-.sb-everyday-new:disabled { color: var(--fg-disabled); cursor: default; background: transparent; }
-/* New session (2026-11-21): one button under the row, which opens the chat page in the folder. */
-.sb-everyday-actions { padding: 2px 0 6px 22px; }
 /* plus menu: a fixed popover over everything, with a click-away backdrop (SESS-004) */
 /* DT-C266: this sheet takes the click outside a menu and draws nothing, yet putting it in the window made
    WebKit redraw the whole window under it, once when a menu or a picker opened and once when it closed.
@@ -1168,8 +1142,8 @@ button.pick-item:hover, button.pick-item:focus-visible { background: var(--input
 .rside-body > .sidebar-wrap.right > .sidebar.scm { width: auto; flex: 1; }
 .rside-body > .sb-hint { padding: 12px; }
 .rside[hidden], .rside-body > .explorer[hidden] { display: none; }
-/* T-699 (DT-C135): under 900 px the side panels take turns, so the workspace and its sheets keep their room.
-   The left toggle (shell/window/narrow.ts) brings the left sidebar back by closing the right one. */
+/* T-699 (DT-C135): under 900 px the side panels used to take turns, so the workspace and its sheets keep their room.
+   The right sidebar is unmounted (2026-12-08); the rules stay with its code on disk. */
 @media (max-width: 899px) { .body:has(> .rside:not([hidden])) > :is(.sidebar-wrap, .lside-grip) { display: none; } }
 /* T-703 (DT-C139): a widened side panel gives its width back before the workspace drops under 340 px (the T-699
    floor), during a drag and when the window shrinks; the saved widths are kept, so the room comes back with the window.
@@ -1589,7 +1563,7 @@ html[data-window-blur="on"] { background: transparent; }
 html[data-window-blur="on"] body { background: color-mix(in srgb, var(--app-bg) 72%, transparent); }
 .app-icon-pick:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 1px; } /* the radio itself is invisible, so the label shows the keyboard focus */
 
-/* T-579: the "Install coding agents" checklist (Settings > Agents and the first-run Connect an AI step). */
+/* T-579: the "Install coding agents" checklist (Settings > Agents). */
 .agent-pick-list { list-style: none; margin: 0; padding: 0; }
 .agent-pick-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--chip-bg); }
 .agent-pick-row .conn-switch { flex: 1; min-width: 0; margin: 0; padding: 8px 0; border-top: 0; }

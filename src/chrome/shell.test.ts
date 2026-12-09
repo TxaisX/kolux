@@ -12,7 +12,7 @@ import { resolve } from "../keys/keymap";
 import { Mark } from "./icons";
 
 test("the top bar carries the screen switcher, search hint, usage pill and window controls", () => {
-  const html = renderToString(createElement(TopBar, { screen: "terminals", onScreen: () => {}, sidebarOpen: true, onToggleSidebar: () => {}, rightOpen: false, onToggleRight: () => {} }));
+  const html = renderToString(createElement(TopBar, { screen: "terminals", onScreen: () => {}, sidebarOpen: true, onToggleSidebar: () => {} }));
   expect(html).toContain('class="topbar"');
   expect(html).toContain("data-tauri-drag-region");
   for (const label of ["Terminals"]) expect(html).toContain(`>${label}</button>`);
@@ -27,7 +27,7 @@ test("the top bar carries the screen switcher, search hint, usage pill and windo
 });
 
 test("the search box chips follow the keybindings file", () => {
-  const topbar = createElement(TopBar, { screen: "terminals", onScreen: () => {}, sidebarOpen: true, onToggleSidebar: () => {}, rightOpen: false, onToggleRight: () => {} });
+  const topbar = createElement(TopBar, { screen: "terminals", onScreen: () => {}, sidebarOpen: true, onToggleSidebar: () => {} });
   const plain = renderToString(topbar);
   expect(plain).toMatch(/kbd">Ctrl<.*kbd">K</); // T-800: Ctrl+K also opens it, and is what the box shows
   expect(plain).toContain("Go to / Run a command");

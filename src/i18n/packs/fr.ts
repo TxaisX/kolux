@@ -22,7 +22,6 @@ const pack = {
   "glossary.pty.hover": "Un terminal (un PTY, ou pseudo-terminal)",
   "connect.claude": "Se connecter ouvre une fois la page de connexion de Claude dans votre navigateur et conserve une clé valable un an.",
   "connect.codex": "Se connecter ajoute un compte ChatGPT dans un dossier Codex propre à Kolux ; votre dossier Codex reste inchangé.",
-  "onboarding.connect.wait": "Connectez une IA ci-dessus pour continuer, ou choisissez « Je le ferai plus tard ».",
   "sleep.asleep": "En veille pour libérer de la mémoire · inactif {count} min",
   "sleep.asleep.hint": "Réveiller relance le même agent là où il s’était arrêté.",
   "sleep.wake": "Réveiller",

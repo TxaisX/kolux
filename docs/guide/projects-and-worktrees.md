@@ -16,12 +16,6 @@ Each project block is one folder row: its name, state dot, current branch, runni
 
 The bottom of the sidebar holds "New session" (start an agent in a new pane; with Own folder for each agent on it gets a folder of its own), then a gear that opens Settings and the Help button. An empty sidebar reads "No projects yet." Projects must be Git repositories; one without Git can start Git from the sidebar.
 
-## The right sidebar
-
-On the Terminals screen, the right sidebar holds Checks, Attached, PR Checks and History. Ctrl+L hides or shows it, dragging its edge resizes it, and it remembers the last tab you used. When it is too narrow for every tab, the ones that do not fit go into a **More** menu; picking one there brings it onto the strip.
-
-If a panel breaks, it is replaced by "This panel stopped working and was closed; the rest of Kolux keeps running." with **Try again**, which draws it afresh. Switching tabs also starts it afresh.
-
 ## One folder per project
 
 Kolux shows one folder per project: the sidebar lists project folders only, and each project has one grid. With **Own folder for each agent** off, every agent and shell you start in a project uses that folder, and Kolux makes no extra copies of your repository. Two agents in the same project can then edit the same files, so give each a different task, or launch them one at a time. The launch chooser warns when several AIs would edit the same files.
@@ -48,7 +42,7 @@ Group headers fold. Pinned rows gather in a "Pinned" section. A project group ha
 
 ## Reviewing changes
 
-Kolux has no changes view of its own any more: the All Changes tab, the diff tabs and the Tasks page went on 2026-11-19. Review and commit an agent's work in your own editor or with Git; right-click the project row and use **Open in** to get there (see [Files and web pages](files-and-browser.md)). The right panel's Checks tab still follows the pull request's checks.
+Kolux has no changes view of its own any more: the All Changes tab, the diff tabs and the Tasks page went on 2026-11-19. Review and commit an agent's work in your own editor or with Git; right-click the project row and use **Open in** to get there (see [Files and web pages](files-and-browser.md)).
 
 ## Quitting and reopening
 
@@ -78,7 +72,7 @@ A chat pane makes a note of its own in its own folder, named after that folder (
 What still comes back:
 
 - your folders;
-- whether the left sidebar was showing, and the right panel's tab;
+- whether the left sidebar was showing;
 - your settings, look and saved start shapes.
 
 Your tabs come back by default, and an agent tab carries on in its last conversation. To start with no tabs instead (the Start form asks what to open), add `"keepWorkspaces": false` to `settings.json`. There is no switch for it in Settings.
@@ -98,4 +92,4 @@ This happens on a restart and on a wake, never on a new tab, and never twice. Ko
 
 Your own extra start arguments, such as a model choice, stay in front of the resume form. The agents in the last row have no status hooks, so Kolux reads their session ID from the agent itself (T-066-d, T-066-e): from the "resume" command the agent prints when it exits, and, for an agent with a sessions command (Cursor `ls`, Gemini CLI `--list-sessions`, Hermes `sessions list`, Goose `session list`, Amp `threads list`), from that list, run in the tab's folder each time the layout is written down (at most once every 30 seconds per tab, with a 5-second limit on the whole ask, the reading of the command's output included). The newest session in the list that no other tab already holds is taken, so two tabs never resume the same session. A listed ID is only Kolux's best guess until the agent names its own: a tab is asked as soon as it is opened, before its agent has made a session, so the folder's previous session may be put on it first; the tab is asked again and the session its agent made since replaces that guess, and the ID the agent prints itself when it exits always wins. An ID the agent named itself is never replaced. These readers were built against the vendors' documented output shapes and are still to be checked against each installed agent (T-066-e), so expect "restored without resume" where an agent's output differs. Agents not in the table come back at their prompt.
 
-<!-- verified against: src/projects/ProjectsPanel.tsx, src/projects/AddProject.tsx, src/projects/singleFolder.ts, src/projects/CleanupDialog.tsx, src/glossary.ts, src/scm/watch.ts, src-tauri/src/scm_watch.rs, src/scm/model.ts, src/chrome/RightSidebar.tsx, src/terminal/layout.ts, src/keys/actions.ts, src/App.tsx, src-tauri/src/scm.rs, src-tauri/src/github.rs, src-tauri/src/agents.rs, src-tauri/src/terminal_session_id.rs, src-tauri/src/terminal.rs, src/main.tsx, src/shell/useWindowSave.ts, src/terminal/TerminalPane.tsx, src/launch/ChooserPane.tsx, src/settings/GitPage.tsx, src/shell/WorktreeChip.tsx, src/launch/launchActions.ts, src-tauri/src/git.rs at 571a94f9 -->
+<!-- verified against: src/projects/ProjectsPanel.tsx, src/projects/AddProject.tsx, src/projects/singleFolder.ts, src/projects/CleanupDialog.tsx, src/glossary.ts, src/scm/watch.ts, src-tauri/src/scm_watch.rs, src/scm/model.ts, src/chrome/RightSidebar.tsx, src/terminal/layout.ts, src/keys/actions.ts, src/App.tsx, src-tauri/src/scm.rs, src-tauri/src/github.rs, src-tauri/src/agents.rs, src-tauri/src/terminal_session_id.rs, src-tauri/src/terminal.rs, src/main.tsx, src/shell/useWindowSave.ts, src/terminal/TerminalPane.tsx, src/launch/ChooserPane.tsx, src/settings/GitPage.tsx, src/shell/WorktreeChip.tsx, src/launch/launchActions.ts, src-tauri/src/git.rs at c5050c10 -->

@@ -41,7 +41,6 @@ import { EMPTY_GRID_MAP, GRID_MAP_SETTING, focusDirOf, foldGridMap, readGridMap,
 import { scanGridOwners } from "../projects/gridScan";
 import type { Project } from "../projects/model";
 import type { StartSheet } from "../launch/startForm";
-import { isNarrow, nextLeft, type RightAside } from "./window/narrow";
 
 /** The settings key that remembers whether the left sidebar is shown. */
 export const LEFT_OPEN_KEY = "leftSidebarOpen";
@@ -56,13 +55,10 @@ export function useWindowStore(initial: Record<string, unknown>, layout: SavedLa
   const [settingsAt, setSettingsAt] = useState<{ target: SettingsTarget | null; n: number }>({ target: null, n: 0 }); // SET-006: a link's page and section
   const [expanded, setExpanded] = useState<number | null>(null); // VIEW-026: the Board card showing its terminal
   const [zoom, setZoom] = useState<Zoom>({}); // TERM-013: each workspace's expanded cell
-  const [sidebarOpen, setLeftState] = useState(() => leftOpenAtStart(initial)); // hidden at quit stays hidden, as the right panel does
-  // T-699 (DT-C135): every path that opens or toggles the left sidebar (top bar, Ctrl+B, the menu, the palette, the
-  // create and rename rows) goes through nextLeft, which in a narrow window closes the right sidebar to make room.
-  const rightAside = useRef({} as RightAside); // filled by App.tsx on every render, before any child draws or a key is pressed
-  const leftNow = useRef(sidebarOpen);
-  leftNow.current = sidebarOpen;
-  const setSidebarOpen = useCallback((v: boolean | ((shown: boolean) => boolean)) => setLeftState((leftNow.current = nextLeft(leftNow.current, v, isNarrow(), rightAside.current))), []);
+  const [sidebarOpen, setLeftState] = useState(() => leftOpenAtStart(initial)); // hidden at quit stays hidden
+  // Every path that opens or toggles the left sidebar (top bar, Ctrl+B, the menu, the palette, the
+  // create and rename rows) sets it here. With the right panel gone there is no step-aside to keep in step.
+  const setSidebarOpen = useCallback((v: boolean | ((shown: boolean) => boolean)) => setLeftState(v), []);
   // GIT-004: a half-written commit message per worktree, kept through closing the panel.
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   // VIEW-056: the right sidebar's width while its edge is being dragged; saved when let go.
@@ -232,7 +228,7 @@ export function useWindowStore(initial: Record<string, unknown>, layout: SavedLa
   const { setPalette, notice, setNotice, toast, setToast } = useChrome();
   return {
     keymap, info, setInfo, screen, setScreen, settingsOpen, setSettingsOpen, settingsAt, setSettingsAt, expanded,
-    setExpanded, zoom, setZoom, sidebarOpen, setSidebarOpen, rightAside, drafts, setDrafts, dragWidth,
+    setExpanded, zoom, setZoom, sidebarOpen, setSidebarOpen, drafts, setDrafts, dragWidth,
     setDragWidth, dragLeft, setDragLeft, panes, setPanes, focused, setFocused, activeTab, setActiveTab, activeDir, workDir,
     worktreeMenu, setWorktreeMenu, setActiveDir, running, setRunning, codex, setCodex, kept, setKept, keptSetup, setKeptSetup, reviewing, setReviewing, planDrafts, setPlanDrafts,
     plan, accountSwitcher, needs, setNeeds, hook, setHook, stamp, setStamp, turn, setTurn, stale, setStale, context, setContext, crew, setCrew,

@@ -1,5 +1,5 @@
 // T-608 (brief "Path to an A", Phase 0 and section 3): status hooks on by default with one line of
-// consent. The wizard's Connect screen shows the line with its switch on; moving on records the choice;
+// consent. The wizard's last screen shows the line with its switch on; moving on records the choice;
 // a profile that never answered sees the same line once in a small card. Nothing writes the hooks
 // switch before the line was shown. The Wizard runs with a stand-in for React's hooks (as
 // useWizard.test.ts does), so what is checked is what the component does when its buttons are pressed.
@@ -57,24 +57,24 @@ const { MultitaskPanel } = await import("./StepPanels");
 const writes = () => calls.filter(([c]) => c === "settings_patch" || c === "agent_hooks_sync");
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-test("T-608: the Connect screen shows the one line with its switch on by default, and off when the user turned it off", () => {
-  const view = (at: number, hooks: boolean) => renderToString(createElement(WizardView, { at, connected: false, ping: true, hooks, onHooks() {}, onPing() {}, onBack() {}, onMain() {}, onSecondary() {}, onPickFolder() {} } as never));
-  const connect = SCREENS.findIndex((s) => s.id === "connect");
+test("T-608: the last screen shows the one line with its switch on by default, and off when the user turned it off", () => {
+  const view = (at: number, hooks: boolean, ping = true) => renderToString(createElement(WizardView, { at, ping, hooks, onHooks() {}, onPing() {}, onBack() {}, onMain() {}, onPickFolder() {} } as never));
+  const last = SCREENS.findIndex((s) => s.id === "session");
   expect(HOOKS_LINE).toMatch(/Kolux will add its status hooks to each AI.s settings/);
-  const on = view(connect, true);
+  const on = view(last, true);
   expect(on).toContain(HOOKS_LINE.replace(/'/g, "&#x27;"));
   expect(on).toMatch(/<input type="checkbox" role="switch" checked=""/);
-  expect(view(connect, false)).not.toMatch(/role="switch" checked=""/);
+  expect(view(last, false, false)).not.toMatch(/role="switch" checked=""/);
   // One line, on one screen: the other screens do not repeat it.
-  for (const at of SCREENS.keys()) if (at !== connect) expect(view(at, true)).not.toContain("status hooks");
+  for (const at of SCREENS.keys()) if (at !== last) expect(view(at, true)).not.toContain("status hooks");
 });
 
-test("T-608: only moving on from the Connect screen records the choice; Back and the other screens record nothing", () => {
-  const connect = SCREENS.findIndex((s) => s.id === "connect");
-  expect(recordsHooks(connect, connect + 1)).toBe(true);
-  expect(recordsHooks(connect, connect - 1)).toBe(false);
-  expect(recordsHooks(connect - 1, connect)).toBe(false);
-  expect(recordsHooks(connect + 1, connect + 2)).toBe(false);
+test("T-608: only moving on from the last screen records the choice; Back and the other screens record nothing", () => {
+  const last = SCREENS.findIndex((s) => s.id === "session");
+  expect(recordsHooks(last, last + 1)).toBe(true);
+  expect(recordsHooks(last, last - 1)).toBe(false);
+  expect(recordsHooks(last - 1, last)).toBe(false);
+  expect(recordsHooks(last + 1, last + 2)).toBe(false);
 });
 
 test("T-608: recording saves the switch first, then brings every agent in line (off takes Kolux's entries out)", async () => {
@@ -134,26 +134,31 @@ test("T-608: the wizard writes no hooks until the user moves on from the line; t
   // load (on) is what moving on records, so the screen and the record never differ.
   let el = draw(0);
   expect(el.props.at).toBe(0);
-  el.props.onMain(); // Get started: welcome -> Connect, where the line shows
+  el.props.onMain(); // Get started: welcome -> Your work
   await flush();
   el = draw();
   expect(el.props.at).toBe(1);
+  expect(writes()).toEqual([]);
+  el.props.onMain(); // Your work -> Start your agents, where the line shows
+  await flush();
+  el = draw();
+  expect(el.props.at).toBe(2);
   expect(el.props.hooks).toBe(true);
   expect(writes()).toEqual([]);
   el.props.onHooks(false); // the off choice
   el = draw();
   expect(el.props.hooks).toBe(false);
   expect(writes()).toEqual([]);
-  el.props.onSecondary(); // 49-ux2: I'll do this later leaves the screen but is not consent: nothing is recorded
-  await flush();
-  expect(writes()).toEqual([]);
-  el = draw();
-  expect(el.props.at).toBe(2);
-  el.props.onBack(); // Back to the line, then Continue: the explicit move on records the choice
+  el.props.onBack(); // Back to Your work: nothing recorded
   await flush();
   el = draw();
   expect(el.props.at).toBe(1);
-  el.props.onMain();
+  expect(writes()).toEqual([]);
+  el.props.onMain(); // forward to the line again
+  await flush();
+  el = draw();
+  expect(el.props.at).toBe(2);
+  el.props.onMain(); // the explicit move on records the switch
   await flush();
   expect(writes()).toEqual([
     ["settings_patch", { set: { [HOOKS_FIELD]: false }, remove: [] }],
@@ -167,7 +172,7 @@ test("49-ux2 / job 22: with no agent the last screen says so and Check again rea
   const session = vi.fn();
   const draw = () => {
     h.i = 0;
-    return Wizard({ start: 3, ping: true, onPing() {}, onSession: session, hasFolder: true, onPickFolder: picked, onClose() {} }) as unknown as { props: Record<string, (...a: unknown[]) => void> & { noAgent: boolean } };
+    return Wizard({ start: 2, ping: true, onPing() {}, onSession: session, hasFolder: true, onPickFolder: picked, onClose() {} }) as unknown as { props: Record<string, (...a: unknown[]) => void> & { noAgent: boolean } };
   };
   agentList = [];
   draw().props.onRecheck(); // Check again

@@ -31,9 +31,9 @@ describe("onboarding.md:4, :15: Start your agents needs an agent", () => {
     expect(sessionAgent([], {})).toBeNull();
     expect(sessionAgent([{ ...claude, installed: false }], {})).toBeNull();
     expect(sessionAgent([claude], {})?.id).toBe("claude");
-    expect(mainOff(3, true)).toBe(false); // never greyed out: with no agent a plain terminal is the pick (T-796)
-    expect(mainOff(2, true, false)).toBe(true); // T-796: Your work waits for a folder
-    expect(mainOff(2, true, true)).toBe(false);
+    expect(mainOff(2, true)).toBe(false); // never greyed out: with no agent a plain terminal is the pick (T-796)
+    expect(mainOff(1, false)).toBe(true); // T-796: Your work waits for a folder
+    expect(mainOff(1, true)).toBe(false);
     expect(START_MAIN).toBe("Choose folders and agents"); // job 22: one button, with or without a folder or an agent
     expect(NO_AGENT_WHY).toBe("No AI is installed yet. The next screen can install one, or open a plain terminal."); // job 29 R4: the Start form
   });
