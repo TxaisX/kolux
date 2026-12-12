@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.14
 
 - **Every AI launch gets a new worktree.** In a Git project, starting one agent from the Start form now gives it a fresh worktree of its own, just as starting a team or picking New session already did. It no longer matters which folder the form was opened in: the main project folder, an existing worktree, or the sidebar. "Same folder for all" still shares the folder for that one launch, and a folder that is not a Git project still starts in place.
 - **Chat panes look like a chat app, not a terminal.** A chat pane is one clean page: a centred 720 px reading column, 15.5 px prose, the user's turns in a soft bubble and Claude's replies on the page itself, quiet one-line work rows, and a floating composer card in the style of Open WebUI's chat box: the typing area on top, then + on the left, the model and effort pickers on the right and a round send arrow (a square while Claude is replying). A new chat opens on a plain welcome with three ways to start, and "New chat" sits in the sidebar's New session menu as well as a pane's menu. Terminal panes are unchanged, and every theme still colours the chat.
